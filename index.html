@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ghar-Ghar ki Jung | Pati vs Patni Showdown</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #fff1f2, #fef3c7 50%, #ede9fe);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.65); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-pop { animation: popIn 0.35s ease-out forwards; }
+    .animate-shake { animation: shake 0.4s ease-in-out; }
+    .glass {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+  <!-- Maintenance Banner (Hidden unless enabled by Admin) -->
+  <div id="maintenance-banner" class="hidden bg-amber-500 text-white text-center text-xs sm:text-sm font-bold py-2 px-4">
+    🚧 Maintenance Mode ON: Game update chal raha hai. Kripya thodi der baad dobara koshish karein.
+  </div>
+
+  <!-- Header -->
+  <header class="w-full max-w-5xl mx-auto px-3 sm:px-6 pt-4 pb-2">
+    <div class="glass border border-rose-200 rounded-2xl shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 text-white flex items-center justify-center text-xl shadow">
+          🏠
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black text-slate-900 leading-tight">Ghar-Ghar ki Jung</h1>
+          <p id="header-subtitle" class="text-[11px] sm:text-xs font-semibold text-rose-600">
+            100 लेवल • 90 सेकंड • +10% गुस्सा / +30% स्किप
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="btn-lang" onclick="toggleLanguage()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200 transition">
+          🌐 English
+        </button>
+        <button id="btn-sound" onclick="toggleSound()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs sm:text-sm border border-rose-200 transition">
+          🔊 ON
+        </button>
+        <button onclick="openAddQaModal()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs sm:text-sm border border-emerald-200 transition">
+          ➕ Add Q&amp;A
+        </button>
+        <button onclick="goHome()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm border border-slate-200 transition">
+          🏡 Home
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 flex flex-col justify-center">
+    <!-- SCREEN 1: HOME -->
+    <section id="screen-home" class="glass rounded-3xl border border-rose-200 shadow-lg p-5 sm:p-8 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-3">
+        🔥 5 Categories × 20 Unique Q&amp;A • Reverse Anger Catch • Room Role Picker
+      </div>
+      <h2 id="home-title" class="text-2xl sm:text-4xl font-black text-slate-900 mb-2">पति vs पत्नी मुकाबला</h2>
+      <p id="home-rule-text" class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto mb-5">
+        गलत जवाब पर <strong>गुस्सा मीटर +10%</strong> और स्किप/टाइमआउट पर <strong>+30%</strong> बढ़ेगा। <strong>100%</strong> होते ही गेम ओवर!
+      </p>
+
+      <!-- Language Selector Pills -->
+      <div class="inline-flex items-center gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200 mb-5">
+        <button id="pill-lang-hi" onclick="setLanguage('hi')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 text-white transition">
+          🇮🇳 हिंदी (Devanagari)
+        </button>
+        <button id="pill-lang-en" onclick="setLanguage('en')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-white transition">
+          🇬🇧 English
+        </button>
+      </div>
+
+      <!-- Category Deck Filter -->
+      <div class="max-w-md mx-auto mb-5 text-left">
+        <label for="category-select" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+          🗂️ Category Deck (5 × 20 Unique Questions)
+        </label>
+        <select id="category-select" onchange="applyLanguageUI()" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border-2 border-slate-200 font-bold text-sm text-slate-800 outline-none focus:border-indigo-400">
+          <option value="ALL">All Categories (Round-Robin 100)</option>
+          <option value="Food & Kitchen">Food &amp; Kitchen (20)</option>
+          <option value="Shopping & Money">Shopping &amp; Money (20)</option>
+          <option value="Travel & Weekend">Travel &amp; Weekend (20)</option>
+          <option value="Family & Festivals">Family &amp; Festivals (20)</option>
+          <option value="Phone, Mood & Trust">Phone, Mood &amp; Trust (20)</option>
+        </select>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-6 max-w-2xl mx-auto">
+        <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3 sm:p-4">
+          <div id="home-level-count" class="text-xl sm:text-2xl font-black text-rose-600">100</div>
+          <div class="text-[11px] sm:text-xs font-bold text-slate-600">Unique Levels</div>
+        </div>
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 sm:p-4">
+          <div id="home-timer-count" class="text-xl sm:text-2xl font-black text-amber-600">90s</div>
+          <div class="text-[11px] sm:text-xs font-bold text-slate-600">Timer / Q</div>
+        </div>
+        <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-3 sm:p-4">
+          <div id="home-anger-count" class="text-xl sm:text-2xl font-black text-indigo-600">+10%</div>
+          <div class="text-[11px] sm:text-xs font-bold text-slate-600">Wrong Anger</div>
+        </div>
+      </div>
+
+      <!-- 3 Game Modes -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5 text-left">
+        <!-- Mode 1: 1P vs AI -->
+        <div class="rounded-2xl bg-indigo-50/80 border border-indigo-200 p-4 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-black uppercase text-indigo-700 mb-1">🤖 Mode 1 • 1P vs AI</div>
+            <h3 class="text-base font-black text-slate-900 mb-1">Solo Showdown</h3>
+            <p class="text-xs text-slate-600 mb-3">Strict alternating Pati &amp; Patni prompts against AI.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="startGame('ai', 'pati')" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow transition active:scale-95">
+              👨 As Pati
+            </button>
+            <button onclick="startGame('ai', 'patni')" class="py-2.5 px-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs shadow transition active:scale-95">
+              👩 As Patni
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode 2: 2P Pass & Play -->
+        <div class="rounded-2xl bg-amber-50/80 border border-amber-200 p-4 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-black uppercase text-amber-800 mb-1">👥 Mode 2 • 2P Pass &amp; Play</div>
+            <h3 class="text-base font-black text-slate-900 mb-1">Same Device Duel</h3>
+            <p class="text-xs text-slate-600 mb-3">One turn Pati, next turn Patni with dual Anger Meters.</p>
+          </div>
+          <button onclick="startGame('p2', 'pati')" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-xs sm:text-sm shadow transition active:scale-95">
+            ⚡ Start 2P Match
+          </button>
+        </div>
+
+        <!-- Mode 3: Online Room -->
+        <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-black uppercase text-emerald-800 mb-1">🌐 Mode 3 • Online Room</div>
+            <h3 class="text-base font-black text-slate-900 mb-1">Remote Seat-Locked</h3>
+            <p class="text-xs text-slate-600 mb-2">Anyone can create or join. Pick Husband or Wife first.</p>
+            <input id="room-code-input" type="text" placeholder="Room Code (e.g. GGJ101)" class="w-full px-3 py-2 rounded-xl bg-white border border-emerald-300 text-xs font-bold uppercase mb-2 outline-none" />
+            <div class="mb-2">
+              <div class="text-[11px] font-extrabold text-slate-700 mb-1">Are you Husband or Wife?</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" id="role-pick-pati" onclick="selectRoomRole('pati')" class="py-1.5 px-2 rounded-xl bg-indigo-600 text-white font-extrabold text-xs border border-indigo-700 transition">
+                  👨 Husband (Pati)
+                </button>
+                <button type="button" id="role-pick-patni" onclick="selectRoomRole('patni')" class="py-1.5 px-2 rounded-xl bg-white text-slate-700 font-extrabold text-xs border border-slate-300 hover:bg-rose-50 transition">
+                  👩 Wife (Patni)
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="createOnlineRoom()" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition active:scale-95">
+              ➕ Create &amp; Wait
+            </button>
+            <button type="button" onclick="joinOnlineRoom()" class="py-2 px-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs transition active:scale-95">
+              🚪 Join Room
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+        <p id="room-status-msg" class="text-xs font-bold text-emerald-700 hidden"></p>
+        <button id="btn-copy-invite" onclick="copyRoomInviteLink()" class="hidden px-3 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold transition">
+          🔗 Copy ?room= Link
+        </button>
+      </div>
+
+      <!-- Proper Room Lobby Card -->
+      <div id="room-lobby-card" class="hidden mt-4 max-w-xl mx-auto rounded-2xl bg-emerald-50/90 border-2 border-emerald-300 p-4 text-left shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <div class="text-[11px] font-black uppercase text-emerald-800">🏛️ Online Room Lobby</div>
+            <div id="lobby-room-title" class="text-sm font-black text-slate-900">Room: ----</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="lobby-seat-badge" class="px-2.5 py-1 rounded-full bg-white border border-emerald-300 text-xs font-extrabold text-emerald-800">Seat: Host (👨 Pati)</span>
+            <button onclick="leaveRoomLobby()" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">Leave</button>
+          </div>
+        </div>
+        <p id="lobby-status-text" class="text-xs font-semibold text-slate-700 mb-3">
+          Waiting for partner to request entry...
+        </p>
+
+        <!-- Host Join Request Approval Card -->
+        <div id="lobby-request-card" class="hidden rounded-xl bg-amber-50 border-2 border-amber-300 p-3 mb-3">
+          <div class="text-xs font-black text-amber-900 mb-1">🔔 Join Request Received!</div>
+          <p id="lobby-request-detail" class="text-xs font-semibold text-slate-700 mb-2.5">
+            Partner wants to join this room.
+          </p>
+          <div class="flex items-center gap-2">
+            <button onclick="approveJoinRequest()" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition">
+              ✅ Accept &amp; Join
+            </button>
+            <button onclick="rejectJoinRequest()" class="flex-1 py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs transition">
+              ⛔ Reject / Block
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="btn-lobby-start" onclick="hostStartRoomMatch()" disabled class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 disabled:bg-slate-300 disabled:text-slate-500 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm transition">
+            🚀 Start Match
+          </button>
+          <span id="lobby-sync-hint" class="text-[11px] font-bold text-slate-500">Sync: Auto (PeerJS optional + local fallback)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: GAME ARENA -->
+    <section id="screen-game" class="hidden glass rounded-3xl border border-rose-200 shadow-lg p-4 sm:p-7">
+      <!-- Mode / Turn Banner -->
+      <div id="mode-turn-banner" class="mb-4 px-4 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs sm:text-sm font-extrabold flex flex-wrap items-center justify-between gap-2">
+        <span id="turn-banner-text">Mode: 1P vs AI</span>
+        <div class="flex items-center gap-2">
+          <span id="unique-pool-badge" class="px-2.5 py-0.5 rounded-full bg-white border border-indigo-200 text-indigo-700 text-[11px] font-black">Unique Left: 100/100</span>
+          <span id="room-sync-badge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black">Synced</span>
+        </div>
+        <span id="p2-scoreboard" class="hidden text-xs font-black">👨 P1: 0 (0%) • 👩 P2: 0 (0%)</span>
+      </div>
+
+      <!-- Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <span id="badge-level" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold">Level 1 / 100</span>
+          <span id="badge-category" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Food &amp; Kitchen</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="badge-score" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold">Score: 0</span>
+          <span id="badge-timer" class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-black">⏱️ 90s</span>
+        </div>
+      </div>
+
+      <!-- Dual Anger Meters -->
+      <div class="mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold mb-1.5">
+          <span id="anger-catch-banner" class="text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full">
+            👨 Pati asks → 👩 Patni answers (Wrong = 👨 Pati Anger +10% • First to 100% WINS!)
+          </span>
+          <span id="anger-label" class="text-slate-700">😡 गुस्सा मीटर (First to 100% Wins)</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-indigo-50/80 border border-indigo-200 p-3">
+            <div class="flex items-center justify-between text-xs font-extrabold mb-1">
+              <span class="text-indigo-900">👨 Pati Anger Meter</span>
+              <span id="pati-anger-value" class="text-indigo-700">0%</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+              <div id="pati-anger-bar" class="h-full bg-gradient-to-r from-indigo-400 via-amber-500 to-rose-600 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-rose-50/80 border border-rose-200 p-3">
+            <div class="flex items-center justify-between text-xs font-extrabold mb-1">
+              <span class="text-rose-900">👩 Patni Anger Meter</span>
+              <span id="patni-anger-value" class="text-rose-700">0%</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+              <div id="patni-anger-bar" class="h-full bg-gradient-to-r from-pink-400 via-amber-500 to-rose-600 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div id="question-card" class="rounded-2xl bg-gradient-to-br from-rose-50 to-amber-50 border border-rose-200 p-4 sm:p-6 mb-5">
+        <div class="flex items-center gap-2 text-xs font-bold text-rose-600 mb-2">
+          <span id="speaker-avatar" class="text-xl">👨</span>
+          <span id="turn-label">आपकी बारी</span>
+        </div>
+        <h3 id="question-text" class="text-lg sm:text-2xl font-black text-slate-900 leading-snug">
+          Sawaal load ho raha hai...
+        </h3>
+      </div>
+
+      <!-- Cross-Seat Waiting Lock Screen (Online Room) -->
+      <div id="online-waiting-lock" class="hidden rounded-2xl bg-slate-900/90 text-white border-2 border-indigo-400 p-6 mb-4 text-center shadow-inner">
+        <div class="text-4xl mb-2 animate-pulse">⏳</div>
+        <h4 id="online-waiting-title" class="text-lg sm:text-xl font-black mb-1">Waiting for partner to join...</h4>
+        <p id="online-waiting-sub" class="text-xs sm:text-sm text-indigo-200 font-semibold mb-3">
+          Share the ?room= link. Jaise hi partner join karega, game automatically start ho jayega.
+        </p>
+        <button type="button" onclick="copyRoomInviteLink()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs transition">
+          🔗 Copy Invite Link
+        </button>
+      </div>
+
+      <!-- 4 Options -->
+      <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+
+      <!-- Reaction Toast -->
+      <div id="reaction-box" class="hidden rounded-2xl p-3 text-center font-bold text-sm mb-3"></div>
+
+      <!-- Skip Button -->
+      <div class="flex justify-center">
+        <button id="btn-skip" onclick="skipQuestion()" class="px-5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs sm:text-sm border border-amber-300 transition active:scale-95">
+          ⏭️ सवाल स्किप करें (+30% गुस्सा)
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: RESULT -->
+    <section id="screen-result" class="hidden glass rounded-3xl border border-rose-200 shadow-lg p-6 sm:p-10 text-center">
+      <div id="result-emoji" class="text-6xl mb-3">🎉</div>
+      <h2 id="result-title" class="text-2xl sm:text-4xl font-black text-slate-900 mb-2">महा-विजय!</h2>
+      <p id="result-subtitle" class="text-sm sm:text-base text-slate-600 mb-6"></p>
+      <div class="inline-flex items-center gap-4 bg-slate-50 border border-slate-200 rounded-2xl px-6 py-4 mb-6">
+        <div>
+          <div id="result-score" class="text-2xl font-black text-emerald-600">0</div>
+          <div class="text-xs font-bold text-slate-500">Score</div>
+        </div>
+        <div class="w-px h-8 bg-slate-300"></div>
+        <div>
+          <div id="result-anger" class="text-2xl font-black text-rose-600">👨 0% • 👩 0%</div>
+          <div class="text-xs font-bold text-slate-500">Pati / Patni Anger</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button onclick="startGame(currentMode, currentRole)" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-extrabold text-sm shadow-md hover:opacity-95 transition">
+          🔄 Play Again
+        </button>
+        <button onclick="goHome()" class="px-6 py-3 rounded-2xl bg-slate-200 text-slate-800 font-extrabold text-sm hover:bg-slate-300 transition">
+          🏡 Home
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- BIG CORRECT ANSWER POPUP -->
+  <div id="popup-correct" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-pop bg-white rounded-3xl border-4 border-emerald-400 shadow-2xl p-6 sm:p-8 max-w-sm w-full text-center">
+      <div class="text-6xl mb-2">🎉</div>
+      <h3 class="text-2xl sm:text-3xl font-black text-emerald-600 mb-2">आप बिल्कुल सही हैं!</h3>
+      <p id="popup-correct-msg" class="text-sm sm:text-base font-semibold text-slate-600 mb-2">पार्टनर खुश हो गया! ❤️ (+10 Score)</p>
+      <p id="popup-correct-why" class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 mb-5"></p>
+      <button onclick="closeCorrectPopupAndNext()" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow transition">
+        Next Level ➡️
+      </button>
+    </div>
+  </div>
+
+  <!-- COMMUNITY Q&A BUILDER MODAL -->
+  <div id="modal-add-qa" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-slate-900">➕ Add New Q&amp;A (4 Options + OK)</h3>
+        <button onclick="closeAddQaModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Question (Hindi ya English)</label>
+          <input id="qa-input-q" type="text" placeholder="e.g. Where should we go this weekend?" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-400 outline-none" />
+        </div>
+        <div class="grid grid-cols-1 gap-2">
+          <div class="flex items-center gap-2">
+            <input id="qa-opt-0" type="text" placeholder="Option 1" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+            <button type="button" onclick="selectOkOption(0)" id="ok-btn-0" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs">OK ✓</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="qa-opt-1" type="text" placeholder="Option 2" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+            <button type="button" onclick="selectOkOption(1)" id="ok-btn-1" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">OK</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="qa-opt-2" type="text" placeholder="Option 3" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+            <button type="button" onclick="selectOkOption(2)" id="ok-btn-2" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">OK</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="qa-opt-3" type="text" placeholder="Option 4" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 outline-none" />
+            <button type="button" onclick="selectOkOption(3)" id="ok-btn-3" class="px-3 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs">OK</button>
+          </div>
+        </div>
+        <button onclick="submitCommunityQa()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold transition">
+          Save &amp; Add to Levels 🚀
+        </button>
+        <p id="qa-status-msg" class="text-xs font-bold text-center text-emerald-600 hidden"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECRET ADMIN MODAL (Only triggered by ?admin=1 URL) -->
+  <div id="modal-admin" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-slate-900">🛡️ Secret Admin Panel</h3>
+        <button onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold">✕</button>
+      </div>
+
+      <div id="admin-login-view" class="space-y-3">
+        <p class="text-xs text-slate-500">Enter your secret Admin PIN to unlock controls.</p>
+        <input id="admin-pin-input" type="password" placeholder="Enter Admin PIN (default: 2026)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 outline-none" />
+        <button onclick="verifyAdminPin()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold">Unlock Admin</button>
+        <p id="admin-pin-error" class="text-xs font-bold text-rose-600 hidden">Incorrect PIN!</p>
+      </div>
+
+      <div id="admin-controls-view" class="hidden space-y-4 text-sm">
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-slate-50 border rounded-xl p-3 text-center">
+            <div id="stat-plays" class="text-xl font-black text-indigo-600">0</div>
+            <div class="text-[11px] font-bold text-slate-500">Total Plays</div>
+          </div>
+          <div class="bg-slate-50 border rounded-xl p-3 text-center">
+            <div id="stat-qa" class="text-xl font-black text-emerald-600">0</div>
+            <div class="text-[11px] font-bold text-slate-500">Total Q&amp;A</div>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <label class="font-bold block">Timer (Seconds)</label>
+          <input id="cfg-timer" type="number" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          <label class="font-bold block">Wrong Answer Anger (%)</label>
+          <input id="cfg-anger" type="number" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          <label class="font-bold block">Skip/Timeout Anger (%)</label>
+          <input id="cfg-skip-anger" type="number" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          <label class="flex items-center gap-2 font-bold pt-1">
+            <input id="cfg-maintenance" type="checkbox" class="w-4 h-4" />
+            Maintenance Mode Banner
+          </label>
+          <label class="font-bold block pt-1">Change Admin PIN</label>
+          <input id="cfg-new-pin" type="password" placeholder="Leave blank to keep current" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <button onclick="saveAdminConfig()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold">Save Config</button>
+        <button onclick="resetSeenPool()" class="w-full py-2.5 rounded-xl bg-amber-500 text-white font-bold">♻️ Reset Seen Pool (v10)</button>
+        <button onclick="exportQaJson()" class="w-full py-2.5 rounded-xl bg-slate-800 text-white font-bold">⬇️ Export Q&amp;A JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="w-full text-center text-[11px] text-slate-500 py-3">
+    Ghar-Ghar ki Jung • Built for Couples &amp; Families ❤️
+  </footer>
+
+  <script>
+    /* ==========================================
+     *  SAFE LAZY PEERJS LOADER (NEVER BLOCKS GAME)
+     * ========================================== */
+    let peerLoadPromise = null;
+    function ensurePeerJsLoaded() {
+      if (typeof window.Peer === "function") return Promise.resolve(true);
+      if (peerLoadPromise) return peerLoadPromise;
+      const urls = [
+        "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",
+        "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"
+      ];
+      peerLoadPromise = new Promise((resolve) => {
+        let idx = 0;
+        function tryNext() {
+          if (typeof window.Peer === "function") return resolve(true);
+          if (idx >= urls.length) return resolve(false);
+          const s = document.createElement("script");
+          s.src = urls[idx++];
+          s.async = true;
+          const timer = setTimeout(() => {
+            try { s.remove(); } catch (e) {}
+            tryNext();
+          }, 4000);
+          s.onload = () => {
+            clearTimeout(timer);
+            resolve(typeof window.Peer === "function");
+          };
+          s.onerror = () => {
+            clearTimeout(timer);
+            try { s.remove(); } catch (e) {}
+            tryNext();
+          };
+          document.head.appendChild(s);
+        }
+        tryNext();
+      });
+      return peerLoadPromise;
+    }
+
+
+    const RELAY_CONFIG = {
+      // Configured Firebase Realtime Database URL for cross-device room relay
+      databaseURL: "https://stgame-ca9ba-default-rtdb.firebaseio.com/"
+    };
+
+    let relayPollTimer = null;
+    let lastHostRelayKey = "";
+    let lastGuestRelayKey = "";
+    let relayPermissionError = false;
+
+    function getRelaySlotUrl(code, slot) {
+      const base = (RELAY_CONFIG.databaseURL || "").trim().replace(/\/+$/, "");
+      if (!base) return "";
+      return `${base}/ggj_rooms/${encodeURIComponent(code)}/${slot}.json`;
+    }
+
+    async function pushRelayPacket(code, packet) {
+      const slot = isRoomHost ? "host" : "guest";
+      const url = getRelaySlotUrl(code, slot);
+      if (!url) return false;
+      try {
+        const res = await fetch(url, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(packet)
+        });
+        if (res.status === 401 || res.status === 403) {
+          relayPermissionError = true;
+          setRoomStatus("⚠️ Firebase RTDB Permission Denied (401/403). Check Database Rules.", true);
+          return false;
+        }
+        relayPermissionError = false;
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function pollRelaySlot(code, slot, isHostSlot) {
+      const url = getRelaySlotUrl(code, slot);
+      if (!url) return;
+      try {
+        const res = await fetch(url + "?t=" + Date.now(), { cache: "no-store" });
+        if (res.status === 401 || res.status === 403) {
+          relayPermissionError = true;
+          setRoomStatus("⚠️ Firebase RTDB Permission Denied (401/403). Check Database Rules.", true);
+          return;
+        }
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ts) return;
+        if (data.senderSeat !== undefined && data.senderSeat === localSeat) return;
+        const key = `${data.seq || 0}-${data.ts}-${data.type || ""}`;
+        if (isHostSlot) {
+          if (key === lastHostRelayKey) return;
+          lastHostRelayKey = key;
+        } else {
+          if (key === lastGuestRelayKey) return;
+          lastGuestRelayKey = key;
+        }
+        applyRemoteRoomMessage(data);
+      } catch (e) {}
+    }
+
+    function startRelayPolling(code) {
+      if (relayPollTimer) clearInterval(relayPollTimer);
+      if (!getRelaySlotUrl(code, "host")) return;
+      const runPoll = () => {
+        if (isRoomHost) {
+          pollRelaySlot(code, "guest", false);
+        } else {
+          pollRelaySlot(code, "host", true);
+        }
+      };
+      runPoll();
+      relayPollTimer = setInterval(runPoll, 800);
+    }
+
+    const LS_KEYS = {
+      pin: "ggj_admin_pin_v10",
+      config: "ggj_game_config_v10",
+      stats: "ggj_stats_v10",
+      customQa: "ggj_custom_qa_v10",
+      lang: "ggj_lang_v10",
+      seenQ: "ggj_seen_q_v10"
+    };
+
+    const CATEGORY_META = [
+      { name: "Food & Kitchen", label: "Food & Kitchen" },
+      { name: "Shopping & Money", label: "Shopping & Money" },
+      { name: "Travel & Weekend", label: "Travel & Weekend" },
+      { name: "Family & Festivals", label: "Family & Festivals" },
+      { name: "Phone, Mood & Trust", label: "Phone, Mood & Trust" }
+    ];
+
+    let currentLang = "hi";
+    let soundEnabled = true;
+    let gameConfig = { timerSeconds: 90, angerStep: 10, skipAngerStep: 30, maintenance: false };
+    let stats = { totalPlays: 0 };
+
+    const UI_TEXT = {
+      hi: {
+        langBtn: "🌐 English",
+        homeTitle: "पति vs पत्नी मुकाबला",
+        homeRule: (step, skipStep) =>
+          `गलत जवाब पर <strong>गुस्सा मीटर +${step}%</strong> और स्किप/टाइमआउट पर <strong>+${skipStep}%</strong> बढ़ेगा। <strong>100%</strong> होते ही गेम ओवर!`,
+        skipBtn: (skipStep) => `⏭️ सवाल स्किप करें (+${skipStep}% गुस्सा)`,
+        correctTitle: "आप बिल्कुल सही हैं!",
+        correctMsg: "पार्टनर खुश हो गया! ❤️ (+10 Score)",
+        turnYou: "आपकी बारी",
+        angerLabel: "😡 गुस्सा मीटर (100% वाला जीतेगा)",
+        headerSub: (total, timer, step) => `${total} लेवल • ${timer} सेकंड • +${step}% गुस्सा`,
+        gameOver: "गेम ओवर! 😡",
+        gameOverSub: "गुस्सा मीटर 100% पार हो गया!",
+        winTitle: "महा-विजय! 🎉",
+        winSub: "वाह! आपने हर मुश्किल सवाल को स्मार्टली हैंडल कर लिया!"
+      },
+      en: {
+        langBtn: "🌐 हिंदी",
+        homeTitle: "Husband vs Wife Showdown",
+        homeRule: (step, skipStep) =>
+          `Wrong answer increases partner's <strong>Anger Meter by +${step}%</strong> and Skip/Timeout adds <strong>+${skipStep}%</strong>. First to <strong>100%</strong> wins!`,
+        skipBtn: (skipStep) => `⏭️ Skip Question (+${skipStep}% Anger)`,
+        correctTitle: "You Are Correct!",
+        correctMsg: "Your partner loved that answer! ❤️ (+10 Score)",
+        turnYou: "Your Turn",
+        angerLabel: "😡 Anger Meter (First to 100% Wins)",
+        headerSub: (total, timer, step) => `${total} Levels • ${timer}s Timer • +${step}% Anger`,
+        gameOver: "Game Over! 😡",
+        gameOverSub: "Anger meter reached 100%!",
+        winTitle: "Grand Victory! 🎉",
+        winSub: "Amazing! You handled every tricky question like a pro!"
+      }
+    };
+
+    const BASE_QUESTIONS = [{"id": "pati-001", "category": "Food & Kitchen • पति", "categoryGroup": "Food & Kitchen", "speaker": "pati", "qHi": "पति: 'अदरक कूटने का मन नहीं था, बस टी-बैग डाल दी है।'", "qEn": "Husband: 'Didn't feel like grating ginger, just dipped a tea bag.'", "optionsHi": ["ब्लैक टी पी लेते हैं", "कम से कम गर्म है", "शहद डाल दें क्या?", "मैं अदरक उबाल लाता हूँ"], "optionsEn": ["Have black tea", "At least it's hot", "Add honey?", "I'll boil fresh ginger"], "correct": 3, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-001", "category": "Food & Kitchen • पत्नी", "categoryGroup": "Food & Kitchen", "speaker": "patni", "qHi": "पत्नी: 'तड़का लगाते वक्त जीरा थोड़ा काला पड़ गया।'", "qEn": "Wife: 'Cumin darkened a bit while tempering.'", "optionsHi": ["देसी स्मोकी लगेगा", "दही से बैलेंस करें", "नींबू निचोड़ दो", "ऊपर से हटा दो"], "optionsEn": ["Rustic smoky notes", "Balance with curd", "Squeeze lemon", "Skim top layer"], "correct": 1, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-002", "category": "Shopping & Money • पति", "categoryGroup": "Shopping & Money", "speaker": "pati", "qHi": "पति: 'फ्लैश सेल में दो की जगह चार शर्ट कार्ट में हैं।'", "qEn": "Husband: 'Flash sale left four shirts in cart instead of two.'", "optionsHi": ["दो रिटर्न कर दें", "भाई को दे देंगे", "कूपन लगा था क्या?", "ऑफिस में चलेंगी"], "optionsEn": ["Return two", "Give to brother", "Coupon applied?", "Workwear fits"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-002", "category": "Shopping & Money • पत्नी", "categoryGroup": "Shopping & Money", "speaker": "patni", "qHi": "पत्नी: 'क्रेडिट कार्ड बिल इस बार थोड़ा ज़्यादा है।'", "qEn": "Wife: 'Card bill came in steeper than expected.'", "optionsHi": ["ट्रैवल अलग छांटें", "पूरा या मिनिमम?", "ऑटो-डेबिट देखें", "शॉपिंग फ्रीज़ करें"], "optionsEn": ["Tag travel spend", "Full or minimum?", "Check auto-debit", "Freeze shopping"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-003", "category": "Travel & Weekend • पति", "categoryGroup": "Travel & Weekend", "speaker": "pati", "qHi": "पति: 'लॉन्ग वीकेंड पर पहाड़ चलें या समंदर?'", "qEn": "Husband: 'Mountains or coastline for the long weekend?'", "optionsHi": ["कम सफर वाला चुनें", "पहाड़ की ठंड", "बीच का सुकून", "किराया देख लें"], "optionsEn": ["Shorter transit", "Cool mountain air", "Calm coastline", "Check fares"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-003", "category": "Travel & Weekend • पत्नी", "categoryGroup": "Travel & Weekend", "speaker": "patni", "qHi": "पत्नी: 'ट्रैफिक जाम है, रूट बदलें?'", "qEn": "Wife: 'Heavy traffic ahead—reroute?'", "optionsHi": ["फास्ट रूट लें", "कॉफी ब्रेक लें", "10 मिनट रुकें", "मैं सेट करता हूँ"], "optionsEn": ["Faster ETA route", "Coffee stop", "Wait 10 mins", "I'll reroute"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-004", "category": "Family & Festivals • पति", "categoryGroup": "Family & Festivals", "speaker": "pati", "qHi": "पति: 'त्योहार की सुबह दोनों घर कैसे मैनेज करें?'", "qEn": "Husband: 'Split festival morning across both homes?'", "optionsHi": ["नाश्ता-लंच बांटें", "वीडियो कॉल करें", "अगली बार उल्टा", "शाम को मिलें"], "optionsEn": ["Breakfast & lunch split", "Video call first", "Flip next time", "Evening visit"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-004", "category": "Family & Festivals • पत्नी", "categoryGroup": "Family & Festivals", "speaker": "patni", "qHi": "पत्नी: 'पूजा की थाली में फूल कम पड़े।'", "qEn": "Wife: 'Short on flowers for puja.'", "optionsHi": ["पास से ले आएं", "दीपक-चावल से करें", "तुलसी रख दें", "मैं लाता हूँ"], "optionsEn": ["Grab nearby", "Diya & akshat", "Add tulsi", "I'll fetch"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-005", "category": "Phone, Mood & Trust • पति", "categoryGroup": "Phone, Mood & Trust", "speaker": "pati", "qHi": "पति: 'डिनर में फोन DND पर रख दूं?'", "qEn": "Husband: 'Flip phone to DND during dinner?'", "optionsHi": ["इमरजेंसी ऑन रखें", "वाइब्रेशन रहने दें", "दूर रख दें", "बैनर म्यूट करें"], "optionsEn": ["Keep emergency bypass", "Leave on vibrate", "Across room", "Mute banners"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-005", "category": "Phone, Mood & Trust • पत्नी", "categoryGroup": "Phone, Mood & Trust", "speaker": "patni", "qHi": "पत्नी: 'सॉरी के बाद भी माहौल भारी है।'", "qEn": "Wife: 'Apologized, yet room feels heavy.'", "optionsHi": ["अगला कदम भी बताएं", "थोड़ी देर रुकें", "हल्का न लें", "गले लगा लें"], "optionsEn": ["Pair with next change", "Quiet breather", "Don't rush", "Calm hug"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-006", "category": "Food & Kitchen • पति", "categoryGroup": "Food & Kitchen", "speaker": "pati", "qHi": "पति: 'आटा गूंथते वक्त पानी थोड़ा ज़्यादा हो गया है।'", "qEn": "Husband: 'Added a bit too much water while kneading dough.'", "optionsHi": ["सूखा आटा मिला लो", "परांठे बना लेते हैं", "पूरी तल दो", "अचार के साथ खाएंगे"], "optionsEn": ["Mix dry flour", "Make parathas", "Fry puris", "Eat with pickle"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-006", "category": "Food & Kitchen • पत्नी", "categoryGroup": "Food & Kitchen", "speaker": "patni", "qHi": "पत्नी: 'दाल में नमक थोड़ा तेज़ हो गया है।'", "qEn": "Wife: 'Salt in the dal is a bit high.'", "optionsHi": ["उबले आलू डाल दें", "पानी बढ़ा दें", "रोटी फीकी रखो", "दही साथ ले लो"], "optionsEn": ["Add boiled potato", "Add extra water", "Keep rotis plain", "Serve with curd"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-007", "category": "Shopping & Money • पति", "categoryGroup": "Shopping & Money", "speaker": "pati", "qHi": "पति: 'ग्रॉसरी ऐप पर 500 का कूपन मिस हो गया।'", "qEn": "Husband: 'Missed a 500 off coupon on groceries.'", "optionsHi": ["अगले ऑर्डर में देखना", "कैशबैक चेक करो", "कोई बात नहीं", "लिस्ट सेव रखो"], "optionsEn": ["Catch next order", "Check cashback", "No stress", "Save list"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-007", "category": "Shopping & Money • पत्नी", "categoryGroup": "Shopping & Money", "speaker": "patni", "qHi": "पत्नी: 'महीने के बजट में गिफ्ट का कॉलम नहीं था।'", "qEn": "Wife: 'Forgot a gifts line in this month budget.'", "optionsHi": ["फन फंड से निकालें", "होममेड गिफ्ट दें", "अगले हफ्ते एडजस्ट", "ठीक है"], "optionsEn": ["Use fun fund", "DIY gift", "Adjust next week", "Fine"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-008", "category": "Travel & Weekend • पति", "categoryGroup": "Travel & Weekend", "speaker": "pati", "qHi": "पति: 'चार्जर पैक करना भूल गए, होटल में मिल जाएगा?'", "qEn": "Husband: 'Forgot charger—will hotel lend one?'", "optionsHi": ["रिसेप्शन पर पूछें", "पास से ले लें", "पावर बैंक है क्या?", "मैनेज हो जाएगा"], "optionsEn": ["Ask reception", "Grab nearby", "Got powerbank?", "We'll manage"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-008", "category": "Travel & Weekend • पत्नी", "categoryGroup": "Travel & Weekend", "speaker": "patni", "qHi": "पत्नी: 'चेक-इन से दो घंटे पहले पहुंच गए हैं।'", "qEn": "Wife: 'Reached two hours before check-in.'", "optionsHi": ["लगेज रूम में रखें", "पास में लंच करें", "अर्ली चेक-इन पूछें", "घूम आते हैं"], "optionsEn": ["Use luggage room", "Lunch nearby", "Ask early check-in", "Explore around"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-009", "category": "Family & Festivals • पति", "categoryGroup": "Family & Festivals", "speaker": "pati", "qHi": "पति: 'मेहमान आधे घंटे पहले आ रहे हैं।'", "qEn": "Husband: 'Guests arriving 30 minutes early.'", "optionsHi": ["ड्रिंक्स तैयार रखें", "लिविंग रूम सेट", "स्नैक्स निकालें", "हो जाएगा"], "optionsEn": ["Prep drinks", "Tidy living room", "Set snacks", "We're good"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-009", "category": "Family & Festivals • पत्नी", "categoryGroup": "Family & Festivals", "speaker": "patni", "qHi": "पत्नी: 'रंगोली के रंग थोड़े कम पड़ गए।'", "qEn": "Wife: 'Running low on rangoli colors.'", "optionsHi": ["दिए से बॉर्डर बनाएं", "फूलों से भर दें", "पास से ले आएं", "सुंदर लगेगी"], "optionsEn": ["Diya border", "Fill with petals", "Quick buy", "Looks lovely"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-010", "category": "Phone, Mood & Trust • पति", "categoryGroup": "Phone, Mood & Trust", "speaker": "pati", "qHi": "पति: 'आज ऑफिस में बहुत मीटिंग्स थीं, दिमाग थक गया।'", "qEn": "Husband: 'Back-to-back meetings drained my brain.'", "optionsHi": ["15 मिनट शांत बैठें", "चाय बना देता हूँ", "बात कल करेंगे", "आराम करो"], "optionsEn": ["15-min quiet", "Make tea", "Talk tomorrow", "Rest up"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-010", "category": "Phone, Mood & Trust • पत्नी", "categoryGroup": "Phone, Mood & Trust", "speaker": "patni", "qHi": "पत्नी: 'मैसेज का रिप्लाई देर से आया, बिज़ी थी।'", "qEn": "Wife: 'Replied late—was tied up.'", "optionsHi": ["कोई शक नहीं", "समझ गया", "काम हो गया?", "ठीक है"], "optionsEn": ["No worries at all", "Got it", "All wrapped?", "Fine"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-011", "category": "Food & Kitchen • पति", "categoryGroup": "Food & Kitchen", "speaker": "pati", "qHi": "पति: 'फ्रिज में दूध खत्म था, मलाई वाली कॉफी बना दी।'", "qEn": "Husband: 'No milk left, made cream-top coffee.'", "optionsHi": ["कैफे स्टाइल लग रही", "बर्फ डाल दो", "थोड़ी चीनी कम करो", "मस्त है यार"], "optionsEn": ["Feels cafe-style", "Add ice", "Less sugar", "Looks great"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-011", "category": "Food & Kitchen • पत्नी", "categoryGroup": "Food & Kitchen", "speaker": "patni", "qHi": "पत्नी: 'रोटी गोल नहीं बनी, नक्शा बन गया है।'", "qEn": "Wife: 'Roti came out shaped like a map.'", "optionsHi": ["टेस्ट सेम है", "फोल्ड करके खाओ", "आर्टिस्टिक एडिशन", "घी से सेट हो जाएगी"], "optionsEn": ["Taste is what counts", "Fold and eat", "Artistic edition", "Ghee fixes it"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-012", "category": "Shopping & Money • पति", "categoryGroup": "Shopping & Money", "speaker": "pati", "qHi": "पति: 'नया फोन अभी लें या सेल का इंतज़ार करें?'", "qEn": "Husband: 'Buy new phone now or wait for sale?'", "optionsHi": ["सेल तक रुकें", "एक्सचेंज वैल्यू देखें", "अभी ज़रूरत है तो लो", "EMI मत लो"], "optionsEn": ["Wait for sale", "Check exchange", "If urgent, buy", "Skip EMI"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-012", "category": "Shopping & Money • पत्नी", "categoryGroup": "Shopping & Money", "speaker": "patni", "qHi": "पत्नी: 'सब्सक्रिप्शन चेक किए, दो फालतू चल रहे हैं।'", "qEn": "Wife: 'Spotted two unused subscriptions billing.'", "optionsHi": ["तुरंत कैंसल करें", "सालाना पर स्विच", "फैमिली शेयर देखें", "अच्छा पकड़ा"], "optionsEn": ["Cancel now", "Annual plan check", "Family share", "Good catch"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-013", "category": "Travel & Weekend • पति", "categoryGroup": "Travel & Weekend", "speaker": "pati", "qHi": "पति: 'बारिश शुरू हो गई, छतरी कार में है।'", "qEn": "Husband: 'Rain started—umbrella is in the trunk.'", "optionsHi": ["ड्रॉप-ऑफ पास लो", "रेन जैकेट पहनें", "बारिश का मज़ा", "सही है"], "optionsEn": ["Close drop-off", "Wear raincoat", "Enjoy rain", "Good"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-013", "category": "Travel & Weekend • पत्नी", "categoryGroup": "Travel & Weekend", "speaker": "patni", "qHi": "पत्नी: 'ट्रेन 30 मिनट लेट है, स्टेशन पर क्या करें?'", "qEn": "Wife: 'Train is 30 mins late—what now?'", "optionsHi": ["चाय-नाश्ता कर लें", "प्लेटफॉर्म चेक करें", "पॉडकास्ट सुनें", "कोई बात नहीं"], "optionsEn": ["Tea & snacks", "Check platform", "Listen podcast", "No worries"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-014", "category": "Family & Festivals • पति", "categoryGroup": "Family & Festivals", "speaker": "pati", "qHi": "पति: 'मम्मी-पापा को वीडियो कॉल कर लें?'", "qEn": "Husband: 'Video call parents right now?'", "optionsHi": ["हाँ, ज़रूर", "चाय के बाद करें", "सबको बुला लो", "मस्त"], "optionsEn": ["Yes, sure", "After tea", "Call everyone", "Great"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-014", "category": "Family & Festivals • पत्नी", "categoryGroup": "Family & Festivals", "speaker": "patni", "qHi": "पत्नी: 'सालगिरह पर सिंपल डिनर या सरप्राइज़?'", "qEn": "Wife: 'Simple anniversary dinner or surprise?'", "optionsHi": ["पर्सनल सरप्राइज़", "फेवरेट रेस्टोरेंट", "फोटो एल्बम देखें", "जो साथ हो"], "optionsEn": ["Personal surprise", "Favorite spot", "Photo album", "Together"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-015", "category": "Phone, Mood & Trust • पति", "categoryGroup": "Phone, Mood & Trust", "speaker": "pati", "qHi": "पति: 'स्टेटस पर फोटो डालूं या प्राइवेट रखें?'", "qEn": "Husband: 'Post photo to status or keep private?'", "optionsHi": ["पूछकर डालें", "प्राइवेट ही ठीक", "सिर्फ क्लोज फ्रेंड्स", "अच्छा रहेगा"], "optionsEn": ["Ask first", "Keep private", "Close friends", "Better"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-015", "category": "Phone, Mood & Trust • पत्नी", "categoryGroup": "Phone, Mood & Trust", "speaker": "patni", "qHi": "पत्नी: 'आज मूड थोड़ा ऑफ है, बस साथ बैठना है।'", "qEn": "Wife: 'Mood is off—just want quiet company.'", "optionsHi": ["चुपचाप साथ बैठें", "सलाह नहीं दूंगा", "कंबल ओढ़ लें", "यहीं हूँ"], "optionsEn": ["Sit quietly", "No unsolicited advice", "Cozy blanket", "Right here"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-016", "category": "Food & Kitchen • पति", "categoryGroup": "Food & Kitchen", "speaker": "pati", "qHi": "पति: 'चावल कुकर में थोड़े चिपचिपे हो गए।'", "qEn": "Husband: 'Rice turned slightly sticky in the cooker.'", "optionsHi": ["खिचड़ी का मज़ा लो", "घी डाल दो", "रायता बना लो", "कोई बात नहीं"], "optionsEn": ["Enjoy khichdi vibe", "Stir in ghee", "Pair with raita", "No worries"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-016", "category": "Food & Kitchen • पत्नी", "categoryGroup": "Food & Kitchen", "speaker": "patni", "qHi": "पत्नी: 'सब्ज़ी में मिर्च ज़्यादा लग रही है।'", "qEn": "Wife: 'Curry feels extra spicy today.'", "optionsHi": ["मलाई मिला दें", "लस्सी साथ रखें", "पापड़ सेंक लो", "ठंडा करके खाएं"], "optionsEn": ["Stir in cream", "Keep lassi handy", "Roast papad", "Cool slightly"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-017", "category": "Shopping & Money • पति", "categoryGroup": "Shopping & Money", "speaker": "pati", "qHi": "पति: 'शूज़ का साइज एक नंबर बड़ा आ गया।'", "qEn": "Husband: 'Shoes arrived one size too big.'", "optionsHi": ["एक्सचेंज डाल दो", "मोटे मोज़े चलेंगे", "रिटर्न पिकअप रखो", "देखते हैं"], "optionsEn": ["Request exchange", "Thick socks?", "Schedule pickup", "Let's check"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-017", "category": "Shopping & Money • पत्नी", "categoryGroup": "Shopping & Money", "speaker": "patni", "qHi": "पत्नी: 'त्योहार पर दोनों के लिए मैचिंग आउटफिट लें?'", "qEn": "Wife: 'Matching outfits for both this festival?'", "optionsHi": ["बजट में हो तो हाँ", "कलर कॉम्बो रखें", "सिर्फ एक्सेसरी मैच", "मस्त लगेगा"], "optionsEn": ["If budget allows", "Color coordinate", "Match accessories", "Looks great"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-018", "category": "Travel & Weekend • पति", "categoryGroup": "Travel & Weekend", "speaker": "pati", "qHi": "पति: 'विंडो सीट या आइल सीट—कौन सी लें?'", "qEn": "Husband: 'Window or aisle seat for the flight?'", "optionsHi": ["विंडो व्यू मस्त", "आइल से उठना आसान", "साथ वाली सीट", "जो मिले"], "optionsEn": ["Window view", "Easy aisle access", "Sit together", "Either works"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-018", "category": "Travel & Weekend • पत्नी", "categoryGroup": "Travel & Weekend", "speaker": "patni", "qHi": "पत्नी: 'पिकनिक स्पॉट पर भीड़ ज़्यादा है।'", "qEn": "Wife: 'Picnic spot is super crowded.'", "optionsHi": ["शांत व्यूपॉइंट चलें", "सुबह जल्दी आएं", "कैफे में बैठें", "कोई बात नहीं"], "optionsEn": ["Find quiet spot", "Go early next", "Sit at cafe", "All good"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-019", "category": "Family & Festivals • पति", "categoryGroup": "Family & Festivals", "speaker": "pati", "qHi": "पति: 'बड़ों का आशीर्वाद सबसे पहले लें।'", "qEn": "Husband: 'Take elders blessings first.'", "optionsHi": ["बिल्कुल", "साथ चलें", "मिठाई ले लें", "सही है"], "optionsEn": ["Of course", "Go together", "Grab sweets", "Right"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-019", "category": "Family & Festivals • पत्नी", "categoryGroup": "Family & Festivals", "speaker": "patni", "qHi": "पत्नी: 'कज़िन्स के साथ गेम नाइट रखें?'", "qEn": "Wife: 'Host a game night with cousins?'", "optionsHi": ["मज़ा आएगा", "स्नैक्स रेडी", "अंताक्षरी या बोर्ड", "हाँ"], "optionsEn": ["Will be fun", "Snacks ready", "Board/music", "Yes"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-020", "category": "Phone, Mood & Trust • पति", "categoryGroup": "Phone, Mood & Trust", "speaker": "pati", "qHi": "पति: 'नोटिफिकेशन बंद कर दूं ताकि फोकस रहे?'", "qEn": "Husband: 'Turn off notifications to focus?'", "optionsHi": ["हाँ, 1 घंटे के लिए", "ज़रूरी ऑन रखें", "सही है", "कर लो"], "optionsEn": ["Yes, for 1 hour", "Keep urgent", "Good idea", "Go ahead"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-020", "category": "Phone, Mood & Trust • पत्नी", "categoryGroup": "Phone, Mood & Trust", "speaker": "patni", "qHi": "पत्नी: 'भरोसा सबसे बड़ी चीज़ है।'", "qEn": "Wife: 'Trust is the foundation of everything.'", "optionsHi": ["बिल्कुल सही", "खुली बात रखें", "हमेशा साथ", "एग्री"], "optionsEn": ["100% true", "Stay open", "Always", "Agreed"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-021", "category": "Food & Kitchen • पति", "categoryGroup": "Food & Kitchen", "speaker": "pati", "qHi": "पति: 'डिनर बाहर से मंगाया है, बर्तन धुलने बच गए।'", "qEn": "Husband: 'Ordered dinner so no dishes tonight.'", "optionsHi": ["बढ़िया फैसला है", "सलाद काट लेते हैं", "मीठा भी है क्या?", "कल कुकिंग करेंगे"], "optionsEn": ["Smart move", "Chop quick salad", "Any dessert?", "Cook tomorrow"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-021", "category": "Food & Kitchen • पत्नी", "categoryGroup": "Food & Kitchen", "speaker": "patni", "qHi": "पत्नी: 'पनीर सॉफ्ट नहीं आया, थोड़ा च्युई है।'", "qEn": "Wife: 'Paneer turned out slightly chewy.'", "optionsHi": ["गर्म पानी में भिगो दें", "ग्रेवी में पक जाएगा", "अच्छा लग रहा है", "सॉस बढ़ा दें"], "optionsEn": ["Soak in warm water", "Simmer in gravy", "Still good", "Extra sauce"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-022", "category": "Shopping & Money • पति", "categoryGroup": "Shopping & Money", "speaker": "pati", "qHi": "पति: 'पेट्रोल-डीज़ल का खर्च इस महीने बढ़ा है।'", "qEn": "Husband: 'Fuel spend is higher this month.'", "optionsHi": ["कारपूल या मेट्रो लें", "रूट ऑप्टिमाइज़ करें", "टायर प्रेशर चेक", "नोट कर लिया"], "optionsEn": ["Try transit", "Optimize routes", "Check tire air", "Noted"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-022", "category": "Shopping & Money • पत्नी", "categoryGroup": "Shopping & Money", "speaker": "patni", "qHi": "पत्नी: 'इमरजेंसी फंड में थोड़ा और डालना चाहिए।'", "qEn": "Wife: 'Should top up the emergency fund.'", "optionsHi": ["ऑटो-SIP बढ़ा दें", "बोनस का हिस्सा रखें", "सही सुझाव है", "आज ही करते हैं"], "optionsEn": ["Raise auto-SIP", "Save bonus slice", "Smart move", "Do it today"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-023", "category": "Travel & Weekend • पति", "categoryGroup": "Travel & Weekend", "speaker": "pati", "qHi": "पति: 'फर्स्ट-एड किट बैग में डाल दी है।'", "qEn": "Husband: 'Packed the first-aid kit in the bag.'", "optionsHi": ["बहुत बढ़िया", "दवाइयां भी चेक", "सेफ्टी फर्स्ट", "स्मार्ट"], "optionsEn": ["Great move", "Check meds too", "Safety first", "Smart"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-023", "category": "Travel & Weekend • पत्नी", "categoryGroup": "Travel & Weekend", "speaker": "patni", "qHi": "पत्नी: 'वापसी में लोकल मिठाई लेते चलें?'", "qEn": "Wife: 'Pick up local sweets on the way back?'", "optionsHi": ["ज़रूर, पैक करा लें", "थोड़ी ही लें", "घर वालों के लिए", "हाँ"], "optionsEn": ["Yes, pack well", "Keep it light", "For family", "Sure"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-024", "category": "Family & Festivals • पति", "categoryGroup": "Family & Festivals", "speaker": "pati", "qHi": "पति: 'फेस्टिव लाइट्स की एक लड़ खराब है।'", "qEn": "Husband: 'One strand of fairy lights is out.'", "optionsHi": ["बदल देते हैं", "बाकी सेट कर दें", "दिए बढ़ा लें", "ठीक है"], "optionsEn": ["Swap strand", "Arrange rest", "More diyas", "Fine"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-024", "category": "Family & Festivals • पत्नी", "categoryGroup": "Family & Festivals", "speaker": "patni", "qHi": "पत्नी: 'मिठाई के डिब्बे सबके हिसाब से बांटें।'", "qEn": "Wife: 'Sort sweet boxes for everyone.'", "optionsHi": ["नाम लिख दें", "शुगर-फ्री अलग", "चेक कर लिया", "डन"], "optionsEn": ["Label names", "Sugar-free aside", "Checked", "Done"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-025", "category": "Phone, Mood & Trust • पति", "categoryGroup": "Phone, Mood & Trust", "speaker": "pati", "qHi": "पति: 'गलती हुई तो सीधे मान लेना चाहिए।'", "qEn": "Husband: 'Own up straight when we mess up.'", "optionsHi": ["मैच्योरिटी यही है", "बहाने नहीं", "सही कहा", "डन"], "optionsEn": ["True maturity", "No excuses", "Well said", "Done"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-025", "category": "Phone, Mood & Trust • पत्नी", "categoryGroup": "Phone, Mood & Trust", "speaker": "patni", "qHi": "पत्नी: 'आज एक कॉम्प्लीमेंट तो बनता है।'", "qEn": "Wife: 'A compliment is overdue today.'", "optionsHi": ["बहुत अच्छे लग रहे", "मेहनत दिखती है", "मुस्कान प्यारी है", "थैंक्स"], "optionsEn": ["Looking sharp", "Effort shows", "Great smile", "Thanks"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-026", "category": "Food & Kitchen • पति", "categoryGroup": "Food & Kitchen", "speaker": "pati", "qHi": "पति: 'सुबह का पोहा ठंडा हो गया, माइक्रोवेव कर दूं?'", "qEn": "Husband: 'Morning poha cooled down—microwave it?'", "optionsHi": ["हाँ, नींबू डालकर", "धनिया भी डाल दो", "मूंगफली क्रंची रखना", "चाय के साथ मस्त"], "optionsEn": ["Yes, with lemon", "Add coriander", "Keep peanuts crisp", "Great with tea"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-026", "category": "Food & Kitchen • पत्नी", "categoryGroup": "Food & Kitchen", "speaker": "patni", "qHi": "पत्नी: 'कढ़ी में पकौड़े थोड़े सख्त रह गए।'", "qEn": "Wife: 'Pakoras in kadhi stayed a bit firm.'", "optionsHi": ["थोड़ी देर और उबालें", "दही-तड़का डालें", "चावल के साथ नरम होंगे", "चलेगा"], "optionsEn": ["Simmer a bit more", "Temper again", "Soften with rice", "Totally fine"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-027", "category": "Shopping & Money • पति", "categoryGroup": "Shopping & Money", "speaker": "pati", "qHi": "पति: 'ऑनलाइन पेमेंट अटक गया, डबल कट न हो जाए।'", "qEn": "Husband: 'Payment hung—hope it does not double debit.'", "optionsHi": ["स्टेटस चेक करो", "24 घंटे रुकें", "सपोर्ट टिकट डालें", "बैंक SMS देखो"], "optionsEn": ["Check status", "Wait 24h", "Raise ticket", "Check SMS"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-027", "category": "Shopping & Money • पत्नी", "categoryGroup": "Shopping & Money", "speaker": "patni", "qHi": "पत्नी: 'सस्ते के चक्कर में क्वालिटी से समझौता न हो।'", "qEn": "Wife: 'Do not trade quality just for a discount.'", "optionsHi": ["सही बात है", "रिव्यू पढ़कर लें", "लॉन्ग-टर्म सोचें", "एग्री"], "optionsEn": ["Agreed", "Read reviews", "Think long-term", "True"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-028", "category": "Travel & Weekend • पति", "categoryGroup": "Travel & Weekend", "speaker": "pati", "qHi": "पति: 'गूगल मैप्स ऑफलाइन डाउनलोड कर लिया है।'", "qEn": "Husband: 'Downloaded offline maps for the trip.'", "optionsHi": ["नेटवर्क की टेंशन नहीं", "बढ़िया तैयारी", "बैटरी सेव रखें", "परफेक्ट"], "optionsEn": ["No signal stress", "Great prep", "Save battery", "Perfect"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-028", "category": "Travel & Weekend • पत्नी", "categoryGroup": "Travel & Weekend", "speaker": "patni", "qHi": "पत्नी: 'सफर में मोशन सिकनेस हो रही है।'", "qEn": "Wife: 'Feeling slight motion sickness.'", "optionsHi": ["आगे बैठ जाएं", "नींबू सूंघें", "हवा आने दें", "रुकते हैं"], "optionsEn": ["Sit up front", "Smell lemon", "Fresh air", "Let's pause"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-029", "category": "Family & Festivals • पति", "categoryGroup": "Family & Festivals", "speaker": "pati", "qHi": "पति: 'फैमिली ग्रुप फोटो किस फोन से लें?'", "qEn": "Husband: 'Which phone for the family photo?'", "optionsHi": ["बेस्ट कैमरा वाला", "दोनों से ले लें", "टाइमर लगा दें", "स्माइल"], "optionsEn": ["Best camera", "Take both", "Use timer", "Smile"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-029", "category": "Family & Festivals • पत्नी", "categoryGroup": "Family & Festivals", "speaker": "patni", "qHi": "पत्नी: 'दादी को उनकी पुरानी कहानी सुनाने दें।'", "qEn": "Wife: 'Let Dadi share her classic story.'", "optionsHi": ["सबसे अच्छा पल", "रिकॉर्ड कर लें", "ध्यान से सुनें", "हाँ"], "optionsEn": ["Best moment", "Record gently", "Listen closely", "Yes"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-030", "category": "Phone, Mood & Trust • पति", "categoryGroup": "Phone, Mood & Trust", "speaker": "pati", "qHi": "पति: 'स्क्रीन टाइम थोड़ा ज़्यादा हो गया है।'", "qEn": "Husband: 'Screen time crept up lately.'", "optionsHi": ["रात में फोन दूर", "किताब या वॉक", "लिमिट लगाएं", "सही है"], "optionsEn": ["Phone away at night", "Read or walk", "Set limit", "Fair"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-030", "category": "Phone, Mood & Trust • पत्नी", "categoryGroup": "Phone, Mood & Trust", "speaker": "patni", "qHi": "पत्नी: 'जब गुस्सा आए तो थोड़ा रुक कर बोलें।'", "qEn": "Wife: 'Pause a beat before speaking in anger.'", "optionsHi": ["बेहतर रहेगा", "पानी पी लें", "सही सलाह", "कोशिश करेंगे"], "optionsEn": ["Much better", "Sip water", "Good advice", "Will do"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-031", "category": "Food & Kitchen • पति", "categoryGroup": "Food & Kitchen", "speaker": "pati", "qHi": "पति: 'ब्रेकफास्ट में ब्रेड-बटर और फ्रूट्स रखे हैं।'", "qEn": "Husband: 'Kept bread-butter and fruits for breakfast.'", "optionsHi": ["हल्का और हेल्दी", "कॉफी भी बना लो", "जैम कहाँ है?", "परफेक्ट"], "optionsEn": ["Light and healthy", "Brew coffee too", "Where's jam?", "Perfect"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-031", "category": "Food & Kitchen • पत्नी", "categoryGroup": "Food & Kitchen", "speaker": "patni", "qHi": "पत्नी: 'चाय में इलायची कूटनी भूल गई।'", "qEn": "Wife: 'Forgot to crush cardamom for tea.'", "optionsHi": ["अदरक-तुलसी काफी है", "अगली बार डाल देना", "बिस्किट डुबो लो", "खुशबू तो है"], "optionsEn": ["Ginger-tulsi is enough", "Next time sure", "Dip biscuits", "Smells fine"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-032", "category": "Shopping & Money • पति", "categoryGroup": "Shopping & Money", "speaker": "pati", "qHi": "पति: 'कैशबैक वॉलेट में 300 रुपये पड़े हैं।'", "qEn": "Husband: 'Found 300 rupees sitting in wallet.'", "optionsHi": ["बिल में लगा दो", "कॉफी ट्रीट कर लें", "सेव रखो", "बढ़िया"], "optionsEn": ["Apply to bill", "Coffee treat", "Keep saved", "Nice"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-032", "category": "Shopping & Money • पत्नी", "categoryGroup": "Shopping & Money", "speaker": "patni", "qHi": "पत्नी: 'बच्चे की स्कूल फीस की रिमाइंडर आई है।'", "qEn": "Wife: 'School fee reminder popped up.'", "optionsHi": ["आज ही भर देते हैं", "रसीद सेव रखना", "ड्यू डेट क्या है?", "कर दिया"], "optionsEn": ["Pay today", "Save receipt", "Due date?", "Done"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-033", "category": "Travel & Weekend • पति", "categoryGroup": "Travel & Weekend", "speaker": "pati", "qHi": "पति: 'होटल का ब्रेकफास्ट 10 बजे बंद हो जाएगा।'", "qEn": "Husband: 'Hotel breakfast wraps at 10 AM.'", "optionsHi": ["अलार्म लगा लें", "जल्दी तैयार हों", "कॉफी तो मिल जाएगी", "ओके"], "optionsEn": ["Set alarm", "Get ready early", "Coffee still on", "OK"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-033", "category": "Travel & Weekend • पत्नी", "categoryGroup": "Travel & Weekend", "speaker": "patni", "qHi": "पत्नी: 'लगेज वेट लिमिट के करीब है।'", "qEn": "Wife: 'Bag is right near the weight limit.'", "optionsHi": ["भारी चीज़ें कैरी-ऑन", "कपड़े रोल करें", "चेक कर लेते हैं", "ठीक है"], "optionsEn": ["Heavy in cabin", "Roll clothes", "Let's weigh", "Fine"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-034", "category": "Family & Festivals • पति", "categoryGroup": "Family & Festivals", "speaker": "pati", "qHi": "पति: 'बच्चों के लिए क्लीन-अप गेम रखें।'", "qEn": "Husband: 'Make toy cleanup a quick game.'", "optionsHi": ["5 मिनट टाइमर", "जो पहले करे", "काम करता है", "मस्त"], "optionsEn": ["5-min timer", "Race to tidy", "Works well", "Nice"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-034", "category": "Family & Festivals • पत्नी", "categoryGroup": "Family & Festivals", "speaker": "patni", "qHi": "पत्नी: 'पड़ोसियों को भी शुभकामनाएं भेज दें।'", "qEn": "Wife: 'Send festival wishes to neighbors too.'", "optionsHi": ["मैसेज भेज देते हैं", "मिलकर विश करें", "अच्छी आदत", "ओके"], "optionsEn": ["Text them", "Greet in person", "Nice habit", "OK"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-035", "category": "Phone, Mood & Trust • पति", "categoryGroup": "Phone, Mood & Trust", "speaker": "pati", "qHi": "पति: 'तुम्हारी पसंद का गाना चला दूं?'", "qEn": "Husband: 'Play your favorite song?'", "optionsHi": ["हाँ, वॉल्यूम मीडियम", "मूड फ्रेश हो जाएगा", "ज़रूर", "मस्त"], "optionsEn": ["Yes, medium", "Freshens mood", "Sure", "Nice"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-035", "category": "Phone, Mood & Trust • पत्नी", "categoryGroup": "Phone, Mood & Trust", "speaker": "patni", "qHi": "पत्नी: 'छोटी-छोटी बातों पर शुक्रिया कहना अच्छा है।'", "qEn": "Wife: 'Small thank-yous go a long way.'", "optionsHi": ["बिल्कुल", "आदत बना लें", "प्यारा है", "हाँ"], "optionsEn": ["Totally", "Make it habit", "Sweet", "Yes"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-036", "category": "Food & Kitchen • पति", "categoryGroup": "Food & Kitchen", "speaker": "pati", "qHi": "पति: 'रायता में जीरा पाउडर खत्म हो गया था।'", "qEn": "Husband: 'Ran out of roasted cumin powder for raita.'", "optionsHi": ["काली मिर्च डाल दो", "पुदीना मिला लें", "बूंदी से काम चलाओ", "मस्त है"], "optionsEn": ["Use black pepper", "Mix mint", "Bundi works", "Tasty"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-036", "category": "Food & Kitchen • पत्नी", "categoryGroup": "Food & Kitchen", "speaker": "patni", "qHi": "पत्नी: 'सूप थोड़ा पतला रह गया है।'", "qEn": "Wife: 'Soup turned out a bit thin.'", "optionsHi": ["ब्रेड क्रूटॉन्स डालें", "थोड़ा कॉर्नफ्लोर घोलें", "हल्का सूप अच्छा है", "काली मिर्च बढ़ाएं"], "optionsEn": ["Add croutons", "Thicken slightly", "Light soup works", "More pepper"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-037", "category": "Shopping & Money • पति", "categoryGroup": "Shopping & Money", "speaker": "pati", "qHi": "पति: 'इंश्योरेंस रिन्यूअल की डेट पास आ गई है।'", "qEn": "Husband: 'Insurance renewal is coming up soon.'", "optionsHi": ["पॉलिसी कंपेयर करें", "ऑटो-रिन्यू ऑन रखें", "कवर चेक कर लें", "रिमाइंडर सेट"], "optionsEn": ["Compare quotes", "Keep auto-renew", "Verify cover", "Set reminder"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-037", "category": "Shopping & Money • पत्नी", "categoryGroup": "Shopping & Money", "speaker": "patni", "qHi": "पत्नी: 'होम लोन प्रीपेमेंट का प्लान बनाएं?'", "qEn": "Wife: 'Plan a small home-loan prepayment?'", "optionsHi": ["हाँ, इंटरेस्ट बचेगा", "लिक्विडिटी बचाकर", "साल में एक बार", "अच्छा आइडिया"], "optionsEn": ["Yes, cuts interest", "Keep liquidity", "Once a year", "Good idea"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-038", "category": "Travel & Weekend • पति", "categoryGroup": "Travel & Weekend", "speaker": "pati", "qHi": "पति: 'संडे को घर पर रिलैक्स करें या ड्राइव?'", "qEn": "Husband: 'Chill at home Sunday or short drive?'", "optionsHi": ["शाम को ड्राइव", "घर पर आराम", "दोनों थोड़ा-थोड़ा", "मस्त"], "optionsEn": ["Evening drive", "Rest at home", "Mix of both", "Nice"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-038", "category": "Travel & Weekend • पत्नी", "categoryGroup": "Travel & Weekend", "speaker": "patni", "qHi": "पत्नी: 'सनस्क्रीन लगाना मत भूलना।'", "qEn": "Wife: 'Do not forget sunscreen.'", "optionsHi": ["लगा लिया", "बैग में भी है", "ध्यान रहेगा", "थैंक्स"], "optionsEn": ["Applied", "In bag too", "Will remember", "Thanks"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-039", "category": "Family & Festivals • पति", "categoryGroup": "Family & Festivals", "speaker": "pati", "qHi": "पति: 'पुराने एल्बम देखकर हंसी आ गई।'", "qEn": "Husband: 'Old albums had us cracking up.'", "optionsHi": ["स्कैन कर लें", "बेस्ट मेमोरी", "फिर देखेंगे", "हाँ"], "optionsEn": ["Digitize favs", "Best memory", "Revisit soon", "Yes"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-039", "category": "Family & Festivals • पत्नी", "categoryGroup": "Family & Festivals", "speaker": "patni", "qHi": "पत्नी: 'फेस्टिवल में आराम का स्लॉट भी रखें।'", "qEn": "Wife: 'Keep a rest slot during festivals.'", "optionsHi": ["ज़रूर, बर्नआउट नहीं", "दोपहर की नींद", "सही कहा", "एग्री"], "optionsEn": ["Yes, no burnout", "Afternoon nap", "Fair point", "Agreed"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-040", "category": "Phone, Mood & Trust • पति", "categoryGroup": "Phone, Mood & Trust", "speaker": "pati", "qHi": "पति: 'आज का दिन कैसा रहा?'", "qEn": "Husband: 'How was your day overall?'", "optionsHi": ["अच्छा, थोड़ा बिज़ी", "मजेदार", "थका देने वाला", "सुनो"], "optionsEn": ["Good, busy", "Fun one", "Tiring", "Listen"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-040", "category": "Phone, Mood & Trust • पत्नी", "categoryGroup": "Phone, Mood & Trust", "speaker": "patni", "qHi": "पत्नी: 'साथ में चाय पीने का वक़्त अनमोल है।'", "qEn": "Wife: 'Tea together is my favorite pause.'", "optionsHi": ["मेरा भी", "रोज़ मिले", "मस्त", "❤️"], "optionsEn": ["Mine too", "Daily ritual", "Awesome", "❤️"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-041", "category": "Food & Kitchen • पति", "categoryGroup": "Food & Kitchen", "speaker": "pati", "qHi": "पति: 'सलाद में खीरा थोड़ा कड़वा निकला।'", "qEn": "Husband: 'Cucumber turned out bitter.'", "optionsHi": ["वो पीस हटा दो", "टमाटर-प्याज बढ़ा दें", "चाट मसाला डालो", "ध्यान से खाएंगे"], "optionsEn": ["Skip that piece", "More tomato-onion", "Add chaat masala", "Careful bite"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-041", "category": "Food & Kitchen • पत्नी", "categoryGroup": "Food & Kitchen", "speaker": "patni", "qHi": "पत्नी: 'गुलाब जामुन की चाशनी थोड़ी कम है।'", "qEn": "Wife: 'Syrup for gulab jamun is a bit low.'", "optionsHi": ["आइसक्रीम के साथ खाएं", "थोड़ी गर्म चाशनी बना लें", "रबड़ी डाल दो", "सही है"], "optionsEn": ["Serve with ice cream", "Make quick syrup", "Add rabri", "All good"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-042", "category": "Shopping & Money • पति", "categoryGroup": "Shopping & Money", "speaker": "pati", "qHi": "पति: 'ऑफिस लंच बॉक्स से महीने में काफी बचत होती है।'", "qEn": "Husband: 'Home lunch saves a lot every month.'", "optionsHi": ["बिल्कुल सही", "वीकेंड में बाहर खाएं", "मेनू प्लान करें", "सही है"], "optionsEn": ["Totally", "Eat out weekends", "Plan menu", "True"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-042", "category": "Shopping & Money • पत्नी", "categoryGroup": "Shopping & Money", "speaker": "patni", "qHi": "पत्नी: 'वॉरंटी कार्ड संभाल कर रखना भूल गए।'", "qEn": "Wife: 'Misplaced the warranty card.'", "optionsHi": ["इनवॉइस मेल में है", "सीरियल नंबर फोटो", "अगली बार फोल्डर", "मिल जाएगा"], "optionsEn": ["Invoice in email", "Photo serial no.", "Use folder", "We'll find it"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-043", "category": "Travel & Weekend • पति", "categoryGroup": "Travel & Weekend", "speaker": "pati", "qHi": "पति: 'पार्किंग फुल है, दो गली आगे जगह है।'", "qEn": "Husband: 'Lot is full—spot two streets ahead.'", "optionsHi": ["वहीं लगा दें", "वॉक हो जाएगी", "सही है", "चलते हैं"], "optionsEn": ["Park there", "Good walk", "Fine", "Let's go"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-043", "category": "Travel & Weekend • पत्नी", "categoryGroup": "Travel & Weekend", "speaker": "patni", "qHi": "पत्नी: 'फोटो खींचने के लिए गोल्डन आवर बेस्ट है।'", "qEn": "Wife: 'Golden hour is best for photos.'", "optionsHi": ["तैयार रहते हैं", "पोर्ट्रेट मोड ऑन", "क्लिक करते हैं", "बढ़िया"], "optionsEn": ["Ready", "Portrait mode", "Let's shoot", "Great"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-044", "category": "Family & Festivals • पति", "categoryGroup": "Family & Festivals", "speaker": "pati", "qHi": "पति: 'नए साल का एक छोटा रेज़ोल्यूशन लें।'", "qEn": "Husband: 'Pick one small resolution together.'", "optionsHi": ["वॉक साथ करेंगे", "कम स्क्रीन टाइम", "महीने में डेट", "बढ़िया"], "optionsEn": ["Evening walks", "Less screen", "Monthly date", "Great"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-044", "category": "Family & Festivals • पत्नी", "categoryGroup": "Family & Festivals", "speaker": "patni", "qHi": "पत्नी: 'थैंक-यू नोट लिखना अच्छा लगता है।'", "qEn": "Wife: 'A quick thank-you note feels special.'", "optionsHi": ["दिल छू जाता है", "भेज देते हैं", "प्यारा आइडिया", "हाँ"], "optionsEn": ["Very thoughtful", "Send it", "Sweet idea", "Yes"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-045", "category": "Phone, Mood & Trust • पति", "categoryGroup": "Phone, Mood & Trust", "speaker": "pati", "qHi": "पति: 'कोई भी प्लान हो, मिलकर तय करेंगे।'", "qEn": "Husband: 'Whatever the plan, we decide together.'", "optionsHi": ["सबसे सही तरीका", "टीमवर्क", "एग्री", "डन"], "optionsEn": ["Best way", "Teamwork", "Agreed", "Done"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-045", "category": "Phone, Mood & Trust • पत्नी", "categoryGroup": "Phone, Mood & Trust", "speaker": "patni", "qHi": "पत्नी: 'हंसते-हंसते बात हल हो जाए तो क्या बात।'", "qEn": "Wife: 'Laughing through a problem is magic.'", "optionsHi": ["सही कहा", "टेंशन कम होती है", "बिल्कुल", "हाँ"], "optionsEn": ["So true", "Cuts stress", "Totally", "Yes"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-046", "category": "Food & Kitchen • पति", "categoryGroup": "Food & Kitchen", "speaker": "pati", "qHi": "पति: 'किचन सिंक में आज बर्तन का पहाड़ है।'", "qEn": "Husband: 'Mountain of dishes in the sink today.'", "optionsHi": ["मैं धोता हूँ, तुम पोंछो", "अभी सोक कर देते हैं", "गाना चलाकर निपटाते हैं", "आधा-आधा बांटें"], "optionsEn": ["I wash, you dry", "Soak them first", "Music & done", "Split 50-50"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-046", "category": "Food & Kitchen • पत्नी", "categoryGroup": "Food & Kitchen", "speaker": "patni", "qHi": "पत्नी: 'आज रात खिचड़ी-पापड़ का प्लान है।'", "qEn": "Wife: 'Comfort khichdi-papad night tonight.'", "optionsHi": ["पेट को आराम मिलेगा", "घी ज़रूर डालना", "दही भी ले लो", "बेस्ट"], "optionsEn": ["Easy on stomach", "Don't skip ghee", "Grab curd too", "Best"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-047", "category": "Shopping & Money • पति", "categoryGroup": "Shopping & Money", "speaker": "pati", "qHi": "पति: 'नया मिक्सर लें या पुराना रिपेयर कराएं?'", "qEn": "Husband: 'Replace mixer or repair the old one?'", "optionsHi": ["रिपेयर कोट लो", "मोटर पर निर्भर है", "नया वारंटी में", "देखते हैं"], "optionsEn": ["Get repair quote", "Depends on motor", "New has warranty", "Let's check"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-047", "category": "Shopping & Money • पत्नी", "categoryGroup": "Shopping & Money", "speaker": "patni", "qHi": "पत्नी: 'मंथ-एंड में नो-स्पेंड वीकेंड ट्राई करें?'", "qEn": "Wife: 'Try a no-spend weekend at month-end?'", "optionsHi": ["घर पर मूवी नाइट", "चैलेंज एक्सेप्टेड", "फ्रिज का सामान", "मज़ा आएगा"], "optionsEn": ["Movie night home", "Challenge on", "Use pantry", "Fun"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-048", "category": "Travel & Weekend • पति", "categoryGroup": "Travel & Weekend", "speaker": "pati", "qHi": "पति: 'कैश भी थोड़ा साथ रख लेते हैं।'", "qEn": "Husband: 'Keeping some cash handy too.'", "optionsHi": ["स्मार्ट है", "छोटे नोट रखना", "UPI भी चलेगा", "ओके"], "optionsEn": ["Smart", "Small notes", "UPI works too", "OK"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-048", "category": "Travel & Weekend • पत्नी", "categoryGroup": "Travel & Weekend", "speaker": "patni", "qHi": "पत्नी: 'अगली ट्रिप की विशलिस्ट नोट कर ली।'", "qEn": "Wife: 'Noted our next trip wishlist.'", "optionsHi": ["डेट्स फिक्स करें", "बजट प्लान करें", "सपनों की लिस्ट", "बेस्ट"], "optionsEn": ["Lock dates", "Plan budget", "Dream list", "Best"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-049", "category": "Family & Festivals • पति", "categoryGroup": "Family & Festivals", "speaker": "pati", "qHi": "पति: 'हर फंक्शन में हंसी-मज़ाक बना रहे।'", "qEn": "Husband: 'Keep laughter at every gathering.'", "optionsHi": ["यही तो असली मज़ा", "सही बात", "हमेशा", "डन"], "optionsEn": ["That is the joy", "True", "Always", "Done"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-049", "category": "Family & Festivals • पत्नी", "categoryGroup": "Family & Festivals", "speaker": "patni", "qHi": "पत्नी: 'घर की रौनक आप लोगों से है।'", "qEn": "Wife: 'You all bring life to this home.'", "optionsHi": ["आपसे भी उतना ही", "प्यारा मैसेज", "गले लगा लो", "❤️"], "optionsEn": ["Right back at you", "Sweet words", "Big hug", "❤️"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "pati-050", "category": "Phone, Mood & Trust • पति", "categoryGroup": "Phone, Mood & Trust", "speaker": "pati", "qHi": "पति: 'आज के लिए इतना ही, कल फिर मिलते हैं।'", "qEn": "Husband: 'Wrapping up for today—see you tomorrow.'", "optionsHi": ["गुड नाइट", "आराम से सोना", "स्वीट ड्रीम्स", "बाय"], "optionsEn": ["Good night", "Sleep well", "Sweet dreams", "Bye"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}, {"id": "patni-050", "category": "Phone, Mood & Trust • पत्नी", "categoryGroup": "Phone, Mood & Trust", "speaker": "patni", "qHi": "पत्नी: 'हर दिन कुछ नया सीखने को मिलता है।'", "qEn": "Wife: 'Every day teaches something new.'", "optionsHi": ["सही है", "सफर जारी", "बढ़िया", "ओके"], "optionsEn": ["True", "Journey on", "Great", "OK"], "correct": 0, "whyHi": "शांत और समझदारी भरा जवाब रिश्ता मज़बूत करता है।", "whyEn": "Calm, practical communication keeps things strong."}];
+
+    let ALL_QUESTIONS = [...BASE_QUESTIONS];
+
+    let audioCtx = null;
+    function ensureAudioContext() {
+      if (!soundEnabled) return null;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch (e) { return null; }
+    }
+    function playTone(freq, duration = 0.16, type = "sine") {
+      if (!soundEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("btn-sound").textContent = soundEnabled ? "🔊 ON" : "🔇 OFF";
+      if (soundEnabled) { ensureAudioContext(); playTone(520, 0.12, "triangle"); }
+    }
+
+    let currentMode = "ai";
+    let currentRole = "pati";
+    let pickedRoomRole = "pati";
+    let deck = [];
+    let currentIndex = 0;
+    let activeTurn = 0;
+    let pState = [{ score: 0, anger: 0 }, { score: 0, anger: 0 }];
+    let aiThinkTimeout = null;
+    let timerId = null;
+    let timeLeft = 90;
+    let locked = false;
+    let selectedOkIndex = 0;
+
+    let roomCode = "";
+    let roomChannel = null;
+    let localSeat = 0;
+    let isRoomHost = false;
+    let peerInstance = null;
+    let hostConn = null;
+    let guestConns = [];
+    let roomState = {
+      code: "",
+      hostRole: "pati",
+      hostConnected: false,
+      takenRoles: [],
+      pendingRequest: null,
+      approvedGuest: false,
+      rejectedGuest: false,
+      matchStarted: false,
+      postAnswerWaitingFor: null,
+      _lastTs: 0
+    };
+    let roomPollInterval = null;
+    const memoryRoomStore = {};
+    const usedQuestionIds = new Set();
+
+    function normalizeRoomCode(raw) {
+      return String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    }
+    function getPeerRoomId(code) {
+      return "ggj-v10-room-" + code.toLowerCase();
+    }
+    function selectRoomRole(role) {
+      pickedRoomRole = role === "patni" ? "patni" : "pati";
+      const patiBtn = document.getElementById("role-pick-pati");
+      const patniBtn = document.getElementById("role-pick-patni");
+      if (patiBtn) {
+        patiBtn.className = pickedRoomRole === "pati"
+          ? "py-1.5 px-2 rounded-xl bg-indigo-600 text-white font-extrabold text-xs border border-indigo-700 transition"
+          : "py-1.5 px-2 rounded-xl bg-white text-slate-700 font-extrabold text-xs border border-slate-300 hover:bg-indigo-50 transition";
+      }
+      if (patniBtn) {
+        patniBtn.className = pickedRoomRole === "patni"
+          ? "py-1.5 px-2 rounded-xl bg-rose-600 text-white font-extrabold text-xs border border-rose-700 transition"
+          : "py-1.5 px-2 rounded-xl bg-white text-slate-700 font-extrabold text-xs border border-slate-300 hover:bg-rose-50 transition";
+      }
+    }
+    function getRoomStorageKey(code) { return "ggj_room_sync_" + code; }
+    function readRoomSnapshot(code) {
+      let snap = null;
+      try {
+        const raw = localStorage.getItem(getRoomStorageKey(code));
+        if (raw) snap = JSON.parse(raw);
+      } catch (e) {}
+      const mem = memoryRoomStore[code] || null;
+      if (mem && (!snap || (mem.ts || 0) >= (snap.ts || 0))) return mem;
+      return snap;
+    }
+    function writeRoomSnapshot(code, packet) {
+      memoryRoomStore[code] = packet;
+      try { localStorage.setItem(getRoomStorageKey(code), JSON.stringify(packet)); } catch (e) {}
+    }
+    function roleLabel(role) {
+      return role === "patni" ? "👩 Wife (Patni)" : "👨 Husband (Pati)";
+    }
+    function setRoomStatus(text, isError = false) {
+      const msg = document.getElementById("room-status-msg");
+      if (!msg) return;
+      msg.textContent = text;
+      msg.className = isError ? "text-xs font-bold text-rose-700" : "text-xs font-bold text-emerald-700";
+      msg.classList.remove("hidden");
+    }
+
+    function renderRoomLobbyUI() {
+      const card = document.getElementById("room-lobby-card");
+      if (!card || !roomCode) return;
+      card.classList.remove("hidden");
+      const myRoleText = roleLabel(localSeat === 1 ? "patni" : "pati");
+      document.getElementById("lobby-room-title").textContent = `Room: ${roomCode}`;
+      document.getElementById("lobby-seat-badge").textContent = `${isRoomHost ? "Host" : "Guest"} • ${myRoleText}`;
+
+      const reqCard = document.getElementById("lobby-request-card");
+      const startBtn = document.getElementById("btn-lobby-start");
+      const statusText = document.getElementById("lobby-status-text");
+
+      if (isRoomHost) {
+        if (roomState.pendingRequest) {
+          const reqRoleText = roleLabel(roomState.pendingRequest.role || "patni");
+          reqCard.classList.remove("hidden");
+          document.getElementById("lobby-request-detail").textContent =
+            `${reqRoleText} wants to join this room. Accept to unlock the match or Reject to block.`;
+          statusText.textContent = "Action required: Approve or reject partner's join request.";
+          startBtn.disabled = true;
+        } else if (roomState.approvedGuest) {
+          reqCard.classList.add("hidden");
+          statusText.textContent = "✅ Partner joined! Starting match...";
+          startBtn.disabled = false;
+        } else {
+          reqCard.classList.add("hidden");
+          statusText.textContent = `⏳ Room ready as ${myRoleText}. Share ?room= link — jaise hi partner link kholega, dono seedha match mein enter ho jayenge!`;
+          startBtn.disabled = true;
+        }
+        startBtn.classList.remove("hidden");
+      } else {
+        reqCard.classList.add("hidden");
+        startBtn.classList.add("hidden");
+        if (roomState.rejectedGuest) statusText.textContent = "⛔ Host rejected/blocked your join request for this room.";
+        else if (roomState.matchStarted) statusText.textContent = "🚀 Match started by Host! Entering arena...";
+        else if (roomState.approvedGuest) statusText.textContent = "✅ Approved by Host! Waiting for Host to start the match...";
+        else if (roomState.pendingRequest) statusText.textContent = `🚀 Joining Room as ${myRoleText}... Seedha room mein enter ho rahe hain!`;
+        else statusText.textContent = "Click 'Join Room' to send an entry request to the Host.";
+      }
+    }
+
+    let lastSyncSeq = 0;
+    let localSyncSeq = 0;
+    let hostStartedOnce = false;
+    let guestStartedOnce = false;
+    let lastHandledReqTs = 0;
+
+    function applyRemoteRoomMessage(msg, fromConn = null) {
+      if (!msg || !msg.code || msg.code !== roomCode) return;
+      if (msg.senderSeat !== undefined && msg.senderSeat === localSeat) return;
+
+      if (isRoomHost && msg.type === "JOIN_REQUEST" && msg.request) {
+        const reqTs = Number(msg.request.requestedAt || msg.ts || 0);
+        if (reqTs && reqTs === lastHandledReqTs) return;
+        lastHandledReqTs = reqTs;
+        const reqRole = roomState.hostRole === "pati" ? "patni" : "pati";
+        roomState.takenRoles = [roomState.hostRole, reqRole];
+        roomState.pendingRequest = null;
+        roomState.approvedGuest = true;
+        roomState.rejectedGuest = false;
+        roomState.partnerJoined = true;
+        roomState.matchStarted = true;
+        roomState.postAnswerWaitingFor = null;
+        setRoomStatus(`✅ ${roleLabel(reqRole)} joined Room ${roomCode}! Game started!`);
+        renderRoomLobbyUI();
+        if (!hostStartedOnce) {
+          hostStartedOnce = true;
+          startGame("online", roomState.hostRole || "pati", false, false);
+        } else {
+          const stateSync = { pState, activeTurn, currentIndex, deck, finished: false, postAnswerWaitingFor: null, partnerJoined: true };
+          broadcastRoom({ type: "STATE_SYNC", ...stateSync });
+          renderQuestion(true);
+        }
+        return;
+      }
+      if (!isRoomHost && msg.type === "SEAT_CONFLICT") {
+        roomState.pendingRequest = null;
+        setRoomStatus(`⚠️ ${msg.message || "Seat already taken by Host."}`, true);
+        renderRoomLobbyUI();
+        return;
+      }
+      if (msg.lobby) {
+        const prevStarted = roomState.matchStarted;
+        roomState = { ...roomState, ...msg.lobby, _lastTs: msg.ts || roomState._lastTs };
+        renderRoomLobbyUI();
+        if (!isRoomHost && msg.type === "JOIN_APPROVED") setRoomStatus(`✅ Host approved your request for Room ${roomCode}!`);
+        else if (!isRoomHost && msg.type === "JOIN_REJECTED") setRoomStatus(`⛔ Host rejected your request for Room ${roomCode}.`, true);
+        else if (!isRoomHost && msg.type === "START_MATCH" && !prevStarted) {
+          startGame("online", localSeat === 1 ? "patni" : "pati", true);
+        }
+      }
+      if (msg.type === "START_MATCH" || msg.type === "STATE_SYNC") {
+        const seq = Number(msg.seq || 0);
+        if (seq && seq <= lastSyncSeq) return;
+        if (seq) lastSyncSeq = seq;
+
+        const sync = msg.stateSync || msg;
+        if (typeof sync.partnerJoined === "boolean") roomState.partnerJoined = sync.partnerJoined;
+        if (msg.type === "START_MATCH") {
+          roomState.approvedGuest = true;
+          roomState.matchStarted = true;
+          roomState.partnerJoined = true;
+        }
+        if (Array.isArray(sync.deck) && sync.deck.length) deck = sync.deck;
+        if (Array.isArray(sync.pState) && sync.pState.length === 2) pState = sync.pState;
+        if (typeof sync.currentIndex === "number") currentIndex = sync.currentIndex;
+        if (typeof sync.activeTurn === "number") activeTurn = sync.activeTurn;
+        roomState.postAnswerWaitingFor = null;
+
+        updateAngerUI();
+        if (sync.finished) {
+          finishGame(!!sync.won, true);
+          return;
+        }
+        if (!isRoomHost && (currentMode !== "online" || document.getElementById("screen-game").classList.contains("hidden"))) {
+          if (!guestStartedOnce) {
+            guestStartedOnce = true;
+            startGame("online", localSeat === 1 ? "patni" : "pati", true, false);
+          } else {
+            showScreen("screen-game");
+            renderQuestion(true);
+          }
+        } else if (currentMode === "online") {
+          renderQuestion(true);
+        }
+        return;
+      }
+    }
+
+    function cleanupPeerConnections() {
+      try { if (hostConn) hostConn.close(); } catch (e) {}
+      hostConn = null;
+      guestConns.forEach(c => { try { c.close(); } catch (e) {} });
+      guestConns = [];
+      try { if (peerInstance) peerInstance.destroy(); } catch (e) {}
+      peerInstance = null;
+    }
+
+    function buildLobbyPayload() {
+      return {
+        code: roomCode,
+        hostRole: roomState.hostRole,
+        hostConnected: roomState.hostConnected,
+        takenRoles: roomState.takenRoles,
+        pendingRequest: roomState.pendingRequest,
+        approvedGuest: roomState.approvedGuest,
+        rejectedGuest: roomState.rejectedGuest,
+        matchStarted: roomState.matchStarted,
+        postAnswerWaitingFor: roomState.postAnswerWaitingFor
+      };
+    }
+
+    async function setupRoomChannel(code, asHost, onReadyCallback = null) {
+      roomCode = code;
+      if (roomPollInterval) clearInterval(roomPollInterval);
+      if (relayPollTimer) clearInterval(relayPollTimer);
+      try {
+        if (roomChannel) roomChannel.close();
+        if (typeof BroadcastChannel !== "undefined") {
+          roomChannel = new BroadcastChannel("ggj_room_" + roomCode);
+          roomChannel.onmessage = (ev) => applyRemoteRoomMessage(ev.data);
+        }
+      } catch (e) {}
+      const existing = readRoomSnapshot(roomCode);
+      if (existing && existing.ts) roomState._lastTs = existing.ts;
+      roomPollInterval = setInterval(() => {
+        const snap = readRoomSnapshot(roomCode);
+        if (snap && snap.seq && snap.seq > lastSyncSeq && snap.senderSeat !== localSeat) {
+          applyRemoteRoomMessage(snap);
+        }
+      }, 700);
+      startRelayPolling(roomCode);
+
+      cleanupPeerConnections();
+      const loaded = await ensurePeerJsLoaded();
+      if (!loaded) {
+        if (onReadyCallback) onReadyCallback(false);
+        return;
+      }
+
+      try {
+        const peerId = asHost ? getPeerRoomId(code) : undefined;
+        peerInstance = peerId ? new window.Peer(peerId) : new window.Peer();
+        peerInstance.on("open", () => {
+          if (asHost) {
+            if (onReadyCallback) onReadyCallback(true);
+          } else {
+            const conn = peerInstance.connect(getPeerRoomId(code), { reliable: true });
+            hostConn = conn;
+            let connected = false;
+            const timeout = setTimeout(() => {
+              if (!connected && onReadyCallback) onReadyCallback(false);
+            }, 5000);
+            conn.on("open", () => {
+              connected = true;
+              clearTimeout(timeout);
+              if (onReadyCallback) onReadyCallback(true);
+            });
+            conn.on("data", (data) => applyRemoteRoomMessage(data, conn));
+            conn.on("error", () => {
+              clearTimeout(timeout);
+              if (!connected && onReadyCallback) onReadyCallback(false);
+            });
+          }
+        });
+        peerInstance.on("connection", (conn) => {
+          guestConns.push(conn);
+          conn.on("open", () => {
+            conn.send({ type: "LOBBY_SYNC", code: roomCode, lobby: buildLobbyPayload(), ts: Date.now() });
+          });
+          conn.on("data", (data) => applyRemoteRoomMessage(data, conn));
+        });
+        peerInstance.on("error", () => { if (onReadyCallback) onReadyCallback(false); });
+      } catch (e) {
+        if (onReadyCallback) onReadyCallback(false);
+      }
+    }
+
+    function broadcastRoom(payload) {
+      if (!roomCode) return;
+      try {
+        localSyncSeq = Math.max(localSyncSeq + 1, lastSyncSeq + 1);
+        const packet = { ...payload, code: roomCode, senderSeat: localSeat, seq: localSyncSeq, lobby: buildLobbyPayload(), ts: Date.now() };
+        roomState._lastTs = packet.ts;
+        writeRoomSnapshot(roomCode, packet);
+        if (roomChannel) roomChannel.postMessage(packet);
+        if (isRoomHost) {
+          guestConns.forEach(conn => { if (conn && conn.open) conn.send(packet); });
+        } else if (hostConn && hostConn.open) {
+          hostConn.send(packet);
+        }
+        if (RELAY_CONFIG.databaseURL) {
+          pushRelayPacket(roomCode, packet);
+        }
+        const badge = document.getElementById("room-sync-badge");
+        if (badge && currentMode === "online") {
+          badge.classList.remove("hidden");
+          badge.textContent = `Synced • ${roomCode}`;
+        }
+      } catch (e) {}
+    }
+
+    function getRoomInviteUrl(code) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("room", code);
+      return url.toString();
+    }
+    function copyRoomInviteLink() {
+      const code = normalizeRoomCode(roomCode || document.getElementById("room-code-input").value);
+      if (!code) return;
+      const link = getRoomInviteUrl(code);
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = link;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (e) {}
+      setRoomStatus(`🔗 Copied: ${link}`);
+    }
+
+    function createOnlineRoom() {
+      ensureAudioContext();
+      isRoomHost = true;
+      const role = pickedRoomRole === "patni" ? "patni" : "pati";
+      localSeat = role === "patni" ? 1 : 0;
+      const input = document.getElementById("room-code-input");
+      const code = normalizeRoomCode(input.value) || ("GGJ" + Math.floor(1000 + Math.random() * 9000));
+      input.value = code;
+      lastSyncSeq = 0; localSyncSeq = 0; hostStartedOnce = false; guestStartedOnce = false; lastHandledReqTs = 0;
+      roomState = { code, hostRole: role, hostConnected: true, takenRoles: [role], pendingRequest: null, approvedGuest: false, rejectedGuest: false, matchStarted: false, postAnswerWaitingFor: null, _lastTs: Date.now() };
+      setRoomStatus(`⏳ Creating Room ${code} as ${roleLabel(role)}...`);
+      document.getElementById("btn-copy-invite").classList.remove("hidden");
+      renderRoomLobbyUI();
+      roomState.partnerJoined = false;
+      startGame("online", role, false, true);
+      setupRoomChannel(code, true, (p2pReady) => {
+        setRoomStatus(p2pReady ? `🏛️ Room ${code} LIVE as ${roleLabel(role)}. Waiting for partner...` : `🏛️ Room ${code} waiting (local fallback active).`);
+        broadcastRoom({ type: "LOBBY_OPEN", role, partnerJoined: false });
+      });
+    }
+
+    function joinOnlineRoom(isAutoFromLink = false) {
+      ensureAudioContext();
+      isRoomHost = false;
+      const role = pickedRoomRole === "patni" ? "patni" : "pati";
+      const code = normalizeRoomCode(document.getElementById("room-code-input").value);
+      if (!code) { setRoomStatus("⚠️ Enter a room code first.", true); return; }
+      const existing = readRoomSnapshot(code);
+      const hostRole = existing?.lobby?.hostRole || "pati";
+      if (existing?.lobby?.hostConnected && hostRole === role) {
+        setRoomStatus(`⚠️ Seat conflict: Host already took ${roleLabel(role)}. Pick the other role!`, true);
+        return;
+      }
+      localSeat = role === "patni" ? 1 : 0;
+      const requestObj = { role, seat: localSeat, requestedAt: Date.now() };
+      roomState = { code, hostRole, hostConnected: existing?.lobby?.hostConnected ?? true, takenRoles: [hostRole], pendingRequest: requestObj, approvedGuest: false, rejectedGuest: false, matchStarted: false, postAnswerWaitingFor: null, _lastTs: Date.now() };
+      document.getElementById("btn-copy-invite").classList.remove("hidden");
+      setRoomStatus(isAutoFromLink ? `🔗 Connecting to Room ${code}...` : `📨 Sending join request to Room ${code}...`);
+      renderRoomLobbyUI();
+      setupRoomChannel(code, false, (p2pReady) => {
+        broadcastRoom({ type: "JOIN_REQUEST", request: requestObj });
+        if (!relayPermissionError) {
+          setRoomStatus(p2pReady ? `✅ Connected to Room ${code} (P2P + Relay)!` : `🌐 Cloud Relay active for Room ${code} — waiting for Host...`);
+        }
+      });
+      if (RELAY_CONFIG.databaseURL) {
+        pushRelayPacket(code, { type: "JOIN_REQUEST", request: requestObj, code, lobby: buildLobbyPayload(), ts: Date.now() });
+      }
+    }
+
+    function approveJoinRequest() {
+      if (!isRoomHost || !roomState.pendingRequest) return;
+      const reqRole = roomState.pendingRequest.role || (roomState.hostRole === "pati" ? "patni" : "pati");
+      roomState.takenRoles = [roomState.hostRole, reqRole];
+      roomState.pendingRequest = null;
+      roomState.approvedGuest = true;
+      roomState.rejectedGuest = false;
+      renderRoomLobbyUI();
+      broadcastRoom({ type: "JOIN_APPROVED", approvedRole: reqRole });
+    }
+    function rejectJoinRequest() {
+      if (!isRoomHost) return;
+      roomState.pendingRequest = null;
+      roomState.approvedGuest = false;
+      roomState.rejectedGuest = true;
+      renderRoomLobbyUI();
+      broadcastRoom({ type: "JOIN_REJECTED" });
+    }
+    function hostStartRoomMatch() {
+      if (!isRoomHost || !roomState.approvedGuest) return;
+      roomState.matchStarted = true;
+      roomState.postAnswerWaitingFor = null;
+      renderRoomLobbyUI();
+      startGame("online", roomState.hostRole || "pati", false);
+    }
+    function leaveRoomLobby() {
+      roomCode = "";
+      isRoomHost = false;
+      roomState.matchStarted = false;
+      roomState.pendingRequest = null;
+      document.getElementById("room-lobby-card").classList.add("hidden");
+      if (roomPollInterval) clearInterval(roomPollInterval);
+      cleanupPeerConnections();
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+    function getSeenSet() {
+      try { return new Set(JSON.parse(localStorage.getItem(LS_KEYS.seenQ) || "[]")); } catch (e) { return new Set(); }
+    }
+    function saveSeenId(id) {
+      if (!id) return;
+      usedQuestionIds.add(id);
+      const seen = getSeenSet();
+      seen.add(id);
+      try { localStorage.setItem(LS_KEYS.seenQ, JSON.stringify([...seen])); } catch (e) {}
+    }
+    function resetSeenPool() {
+      usedQuestionIds.clear();
+      try { localStorage.removeItem(LS_KEYS.seenQ); } catch (e) {}
+      updateUniqueBadge();
+    }
+    function updateUniqueBadge() {
+      const selectedCat = document.getElementById("category-select").value;
+      const pool = selectedCat === "ALL" ? ALL_QUESTIONS : ALL_QUESTIONS.filter(q => q.categoryGroup === selectedCat);
+      const seen = getSeenSet();
+      const unseen = pool.filter(q => !seen.has(q.id) && !usedQuestionIds.has(q.id));
+      const badge = document.getElementById("unique-pool-badge");
+      if (badge) badge.textContent = `Unique Left: ${unseen.length}/${pool.length}`;
+    }
+    function buildBalancedDeck() {
+      const selectedCat = document.getElementById("category-select").value;
+      const basePool = selectedCat === "ALL" ? ALL_QUESTIONS : ALL_QUESTIONS.filter(q => q.categoryGroup === selectedCat);
+      const patiPool = shuffleArray(basePool.filter(q => q.speaker === "pati"));
+      const patniPool = shuffleArray(basePool.filter(q => q.speaker === "patni"));
+      const seen = getSeenSet();
+      const pickUnique = (pool) => {
+        let fresh = pool.filter(q => !seen.has(q.id) && !usedQuestionIds.has(q.id));
+        if (fresh.length < 5) {
+          usedQuestionIds.clear();
+          try { localStorage.removeItem(LS_KEYS.seenQ); } catch (e) {}
+          fresh = [...pool];
+        }
+        return fresh;
+      };
+      const pList = pickUnique(patiPool);
+      const wList = pickUnique(patniPool);
+      const alternating = [];
+      const maxLen = Math.max(pList.length, wList.length);
+      for (let i = 0; i < maxLen; i++) {
+        if (pList[i]) alternating.push(pList[i]);
+        if (wList[i]) alternating.push(wList[i]);
+      }
+      return alternating;
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang === "en" ? "en" : "hi";
+      try { localStorage.setItem(LS_KEYS.lang, currentLang); } catch (e) {}
+      applyLanguageUI();
+      if (!document.getElementById("screen-game").classList.contains("hidden")) renderQuestion(true);
+    }
+    function toggleLanguage() { setLanguage(currentLang === "hi" ? "en" : "hi"); }
+    function applyLanguageUI() {
+      const t = UI_TEXT[currentLang] || UI_TEXT.hi;
+      document.getElementById("btn-lang").textContent = t.langBtn;
+      document.getElementById("home-title").textContent = t.homeTitle;
+      document.getElementById("home-rule-text").innerHTML = t.homeRule(gameConfig.angerStep, gameConfig.skipAngerStep);
+      const selectedCat = document.getElementById("category-select").value;
+      const poolCount = selectedCat === "ALL" ? ALL_QUESTIONS.length : ALL_QUESTIONS.filter(q => q.categoryGroup === selectedCat).length;
+      document.getElementById("header-subtitle").textContent = t.headerSub(poolCount, gameConfig.timerSeconds, gameConfig.angerStep);
+      document.getElementById("home-level-count").textContent = poolCount;
+      document.getElementById("home-timer-count").textContent = `${gameConfig.timerSeconds}s`;
+      document.getElementById("home-anger-count").textContent = `+${gameConfig.angerStep}%`;
+      document.getElementById("btn-skip").textContent = t.skipBtn(gameConfig.skipAngerStep);
+      document.getElementById("anger-label").textContent = t.angerLabel;
+      document.getElementById("turn-label").textContent = t.turnYou;
+      document.querySelector("#popup-correct h3").textContent = t.correctTitle;
+      document.getElementById("popup-correct-msg").textContent = t.correctMsg;
+      const pHi = document.getElementById("pill-lang-hi");
+      const pEn = document.getElementById("pill-lang-en");
+      pHi.className = currentLang === "hi" ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 text-white transition" : "px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-white transition";
+      pEn.className = currentLang === "en" ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 text-white transition" : "px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-white transition";
+      document.getElementById("maintenance-banner").classList.toggle("hidden", !gameConfig.maintenance);
+      updateUniqueBadge();
+    }
+
+    function showScreen(id) {
+      ["screen-home", "screen-game", "screen-result"].forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+    }
+    function goHome() {
+      clearInterval(timerId);
+      clearTimeout(aiThinkTimeout);
+      showScreen("screen-home");
+      applyLanguageUI();
+    }
+
+    function startGame(mode, role, fromRemote = false, waitForPartner = false) {
+      ensureAudioContext();
+      clearTimeout(aiThinkTimeout);
+      currentMode = mode || "ai";
+      currentRole = role || "pati";
+      stats.totalPlays = (stats.totalPlays || 0) + 1;
+      try { localStorage.setItem(LS_KEYS.stats, JSON.stringify(stats)); } catch (e) {}
+      pState = [{ score: 0, anger: 0 }, { score: 0, anger: 0 }];
+      roomState.postAnswerWaitingFor = null;
+      activeTurn = currentMode === "online" ? 0 : (currentRole === "patni" ? 1 : 0);
+      currentIndex = 0;
+      locked = false;
+      if (!fromRemote) {
+        usedQuestionIds.clear();
+        deck = buildBalancedDeck();
+        if (currentMode === "online") {
+          roomState.partnerJoined = !waitForPartner;
+          const stateSync = { pState, activeTurn, currentIndex, deck, finished: false, postAnswerWaitingFor: null, partnerJoined: !waitForPartner };
+          broadcastRoom({ type: waitForPartner ? "LOBBY_OPEN" : "START_MATCH", role: currentRole, stateSync });
+          broadcastRoom({ type: "STATE_SYNC", ...stateSync });
+        }
+      }
+      updateAngerUI();
+      showScreen("screen-game");
+      renderQuestion(false);
+    }
+
+    function getTurnRoles(q) {
+      const asker = q && q.speaker === "patni" ? "patni" : "pati";
+      const answerer = asker === "pati" ? "patni" : "pati";
+      return { asker, answerer };
+    }
+
+    function renderQuestion(skipMarkSeen) {
+      clearInterval(timerId);
+      clearTimeout(aiThinkTimeout);
+      locked = false;
+      const q = deck[currentIndex];
+      if (!q) { finishGame(true); return; }
+      if (!skipMarkSeen) saveSeenId(q.id);
+      updateUniqueBadge();
+
+      const { asker, answerer } = getTurnRoles(q);
+      const qAnswererIdx = answerer === "pati" ? 0 : 1;
+      const answererIdx = currentMode === "online" ? activeTurn : qAnswererIdx;
+      const effAnswerer = answererIdx === 0 ? "pati" : "patni";
+      const effAsker = effAnswerer === "pati" ? "patni" : "pati";
+      const askerLabel = effAsker === "pati" ? "👨 Pati" : "👩 Patni";
+      const answererLabel = effAnswerer === "pati" ? "👨 Pati" : "👩 Patni";
+
+      const catchBanner = document.getElementById("anger-catch-banner");
+      if (catchBanner) {
+        catchBanner.textContent = currentLang === "en"
+          ? `${askerLabel} asks → ${answererLabel} answers (Wrong = ${askerLabel} Anger +${gameConfig.angerStep}% • First to 100% WINS!)`
+          : `${askerLabel} सवाल → ${answererLabel} जवाब (गलत = ${askerLabel} गुस्सा +${gameConfig.angerStep}% • 100% वाला जीतेगा!)`;
+      }
+
+      const activePlayer = (currentMode === "p2" || currentMode === "online") ? pState[answererIdx] : pState[0];
+      document.getElementById("badge-level").textContent = `Level ${currentIndex + 1} / ${deck.length}`;
+      document.getElementById("badge-category").textContent = q.category || "Couple";
+      document.getElementById("badge-score").textContent = `Score: ${activePlayer.score}`;
+      document.getElementById("speaker-avatar").textContent = asker === "pati" ? "👨" : "👩";
+      document.getElementById("question-text").textContent = currentLang === "en" ? (q.qEn || q.qHi) : (q.qHi || q.qEn);
+      document.getElementById("reaction-box").classList.add("hidden");
+      updateAngerUI();
+
+      const banner = document.getElementById("turn-banner-text");
+      const p2Board = document.getElementById("p2-scoreboard");
+      const roomBadge = document.getElementById("room-sync-badge");
+      const lockBox = document.getElementById("online-waiting-lock");
+      const isHumanAiTurn = currentMode !== "ai" || answerer === currentRole;
+      const isWaitingForPartner = currentMode === "online" && isRoomHost && !roomState.partnerJoined;
+      const isMyOnlineTurn = currentMode !== "online" || (!isWaitingForPartner && activeTurn === localSeat);
+      const canInteract = isHumanAiTurn && isMyOnlineTurn;
+
+      if (lockBox) {
+        const showLock = currentMode === "online" && (isWaitingForPartner || !isMyOnlineTurn);
+        lockBox.classList.toggle("hidden", !showLock);
+        const titleEl = document.getElementById("online-waiting-title");
+        const subEl = document.getElementById("online-waiting-sub");
+        if (titleEl && subEl) {
+          if (isWaitingForPartner) {
+            titleEl.textContent = "Waiting for partner to join...";
+            subEl.textContent = `Room ${roomCode}: Partner link open karte hi game automatically start ho jayega.`;
+          } else {
+            titleEl.textContent = "Waiting for partner...";
+            subEl.textContent = "Cross-seat turn lock active.";
+          }
+        }
+      }
+
+      if (currentMode === "p2") {
+        banner.textContent = `👥 2P Duel • ${askerLabel} asks, ${answererLabel} answers`;
+        p2Board.classList.remove("hidden");
+        p2Board.textContent = `👨 P1: ${pState[0].score} (${pState[0].anger}%) • 👩 P2: ${pState[1].score} (${pState[1].anger}%)`;
+        roomBadge.classList.add("hidden");
+      } else if (currentMode === "online") {
+        banner.textContent = isMyOnlineTurn ? `🌐 Room ${roomCode || "LIVE"} • Your Turn` : `⏳ Room ${roomCode || "LIVE"} • Waiting`;
+        p2Board.classList.remove("hidden");
+        p2Board.textContent = `👨 P1: ${pState[0].score} (${pState[0].anger}%) • 👩 P2: ${pState[1].score} (${pState[1].anger}%)`;
+        roomBadge.classList.remove("hidden");
+        roomBadge.textContent = isMyOnlineTurn ? "YOUR TURN" : "WAITING";
+      } else {
+        banner.textContent = canInteract ? `🤖 1P vs AI • Your Turn (${answererLabel})` : `🤖 1P vs AI • AI (${answererLabel}) answering...`;
+        p2Board.classList.add("hidden");
+        roomBadge.classList.add("hidden");
+      }
+
+      const rawOptions = currentLang === "en" ? (q.optionsEn || q.optionsHi) : (q.optionsHi || q.optionsEn);
+      const indexedOptions = shuffleArray(rawOptions.map((text, idx) => ({ text, isCorrect: idx === q.correct })));
+      const grid = document.getElementById("options-grid");
+      grid.innerHTML = "";
+      indexedOptions.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.disabled = !canInteract;
+        btn.className = canInteract
+          ? "text-left p-4 rounded-2xl bg-white hover:bg-rose-50 border-2 border-slate-200 hover:border-rose-300 font-semibold text-sm sm:text-base text-slate-800 shadow-sm transition active:scale-95"
+          : "text-left p-4 rounded-2xl bg-slate-100 border-2 border-slate-200 font-semibold text-sm sm:text-base text-slate-400 cursor-not-allowed";
+        btn.textContent = `${String.fromCharCode(65 + i)}. ${opt.text}`;
+        btn.onclick = () => handleAnswer(opt.isCorrect, btn, q);
+        grid.appendChild(btn);
+      });
+      document.getElementById("btn-skip").disabled = !canInteract;
+
+      timeLeft = gameConfig.timerSeconds || 90;
+      document.getElementById("badge-timer").textContent = `⏱️ ${timeLeft}s`;
+      timerId = setInterval(() => {
+        timeLeft--;
+        document.getElementById("badge-timer").textContent = `⏱️ ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          if (currentMode === "online" && !isMyOnlineTurn) return;
+          applyAngerPenalty(gameConfig.skipAngerStep || 30, currentLang === "en" ? "Time's up!" : "टाइम खत्म!", q);
+        }
+      }, 1000);
+
+      if (currentMode === "ai" && !isHumanAiTurn) {
+        aiThinkTimeout = setTimeout(() => {
+          if (locked) return;
+          const aiCorrect = Math.random() < 0.55;
+          const buttons = [...grid.querySelectorAll("button")];
+          const targetBtn = buttons[Math.floor(Math.random() * buttons.length)] || document.createElement("button");
+          handleAnswer(aiCorrect, targetBtn, q);
+        }, 1100);
+      }
+    }
+
+    function handleAnswer(isCorrect, btn, q) {
+      if (locked) return;
+      if (currentMode === "online" && activeTurn !== localSeat) return;
+      locked = true;
+      clearInterval(timerId);
+      clearTimeout(aiThinkTimeout);
+      const { answerer } = getTurnRoles(q);
+      const answererIdx = currentMode === "online" ? activeTurn : (answerer === "pati" ? 0 : 1);
+
+      if (isCorrect) {
+        pState[answererIdx].score += 10;
+        document.getElementById("badge-score").textContent = `Score: ${pState[answererIdx].score}`;
+        btn.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-800");
+        playTone(660, 0.2, "triangle");
+        setTimeout(() => playTone(880, 0.25, "triangle"), 120);
+        if (currentMode === "online") {
+          const nextTurn = activeTurn === 0 ? 1 : 0;
+          const nextIdx = currentIndex + 1;
+          broadcastRoom({ type: "STATE_SYNC", pState, activeTurn: nextTurn, currentIndex: nextIdx, deck, finished: nextIdx >= deck.length, won: true, postAnswerWaitingFor: null });
+        }
+        document.getElementById("popup-correct-why").textContent = currentLang === "en" ? (q.whyEn || "") : (q.whyHi || "");
+        document.getElementById("popup-correct").classList.remove("hidden");
+      } else {
+        btn.classList.add("border-rose-500", "bg-rose-50", "text-rose-800");
+        applyAngerPenalty(gameConfig.angerStep || 10, (currentLang === "en" ? "Wrong answer! 😡 " : "गलत जवाब! 😡 ") + (currentLang === "en" ? (q.whyEn || "") : (q.whyHi || "")), q, answererIdx);
+      }
+    }
+    function closeCorrectPopupAndNext() {
+      document.getElementById("popup-correct").classList.add("hidden");
+      advanceTurnOrFinish();
+    }
+    function skipQuestion() {
+      if (locked) return;
+      if (currentMode === "online" && activeTurn !== localSeat) return;
+      locked = true;
+      clearInterval(timerId);
+      clearTimeout(aiThinkTimeout);
+      applyAngerPenalty(gameConfig.skipAngerStep || 30, currentLang === "en" ? "Question Skipped!" : "सवाल स्किप किया!", deck[currentIndex]);
+    }
+    function applyAngerPenalty(amount, msg, q, forcedAnswererIdx = null) {
+      const { asker } = getTurnRoles(q);
+      const askerIdx = currentMode === "online"
+        ? ((forcedAnswererIdx ?? activeTurn) === 0 ? 1 : 0)
+        : (asker === "pati" ? 0 : 1);
+      pState[askerIdx].anger = Math.min(100, pState[askerIdx].anger + amount);
+      updateAngerUI();
+      playTone(220, 0.25, "sawtooth");
+      const card = document.getElementById("question-card");
+      card.classList.remove("animate-shake"); void card.offsetWidth; card.classList.add("animate-shake");
+      const box = document.getElementById("reaction-box");
+      box.textContent = `${msg} (${askerIdx === 0 ? "👨 Pati" : "👩 Patni"} +${amount}%)`;
+      box.className = "rounded-2xl p-3 text-center font-extrabold text-sm mb-3 bg-rose-100 text-rose-700 border border-rose-300";
+      box.classList.remove("hidden");
+      setTimeout(() => {
+        const isOver = pState[0].anger >= 100 || pState[1].anger >= 100;
+        if (currentMode === "online") {
+          const nextTurn = activeTurn === 0 ? 1 : 0;
+          const nextIdx = isOver ? currentIndex : currentIndex + 1;
+          const finished = isOver || nextIdx >= deck.length;
+          broadcastRoom({ type: "STATE_SYNC", pState, activeTurn: nextTurn, currentIndex: nextIdx, deck, finished, won: true, postAnswerWaitingFor: null });
+        }
+        if (isOver) finishGame(true);
+        else advanceTurnOrFinish();
+      }, 1100);
+    }
+    function advanceTurnOrFinish() {
+      roomState.postAnswerWaitingFor = null;
+      if (currentMode === "p2" || currentMode === "online") activeTurn = activeTurn === 0 ? 1 : 0;
+      currentIndex++;
+      if (currentIndex >= deck.length) finishGame(true);
+      else {
+        if (currentMode === "p2") {
+          broadcastRoom({ type: "STATE_SYNC", pState, activeTurn, currentIndex, deck, finished: false, postAnswerWaitingFor: null });
+        }
+        renderQuestion(false);
+      }
+    }
+    function updateAngerUI() {
+      document.getElementById("pati-anger-value").textContent = `${pState[0].anger}%`;
+      document.getElementById("pati-anger-bar").style.width = `${pState[0].anger}%`;
+      document.getElementById("patni-anger-value").textContent = `${pState[1].anger}%`;
+      document.getElementById("patni-anger-bar").style.width = `${pState[1].anger}%`;
+    }
+    function finishGame(won, fromRemote = false) {
+      clearInterval(timerId);
+      clearTimeout(aiThinkTimeout);
+      if (currentMode === "online" && !fromRemote) {
+        broadcastRoom({ type: "STATE_SYNC", pState, activeTurn, currentIndex, deck, finished: true, won });
+      }
+      const t = UI_TEXT[currentLang] || UI_TEXT.hi;
+      document.getElementById("result-anger").textContent = `👨 ${pState[0].anger}% • 👩 ${pState[1].anger}%`;
+      document.getElementById("result-score").textContent = currentMode === "ai" ? pState[0].score : `${pState[0].score} / ${pState[1].score}`;
+      document.getElementById("result-title").textContent = won ? t.winTitle : t.gameOver;
+      document.getElementById("result-subtitle").textContent = t.winSub;
+      showScreen("screen-result");
+    }
+
+    function openAddQaModal() {
+      document.getElementById("modal-add-qa").classList.remove("hidden");
+      document.getElementById("qa-status-msg").classList.add("hidden");
+    }
+    function closeAddQaModal() { document.getElementById("modal-add-qa").classList.add("hidden"); }
+    function selectOkOption(idx) {
+      selectedOkIndex = idx;
+      for (let i = 0; i < 4; i++) {
+        const b = document.getElementById(`ok-btn-${i}`);
+        b.className = i === idx ? "px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs" : "px-3 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs";
+        b.textContent = i === idx ? "OK ✓" : "OK";
+      }
+    }
+    function submitCommunityQa() {
+      const q = document.getElementById("qa-input-q").value.trim();
+      const opts = [0, 1, 2, 3].map(i => document.getElementById(`qa-opt-${i}`).value.trim());
+      if (!q || opts.some(o => !o)) return;
+      const newEntry = { id: "custom-" + Date.now(), category: "Community", categoryGroup: "Community", speaker: "patni", qHi: q, qEn: q, optionsHi: opts, optionsEn: opts, correct: selectedOkIndex, whyHi: "कस्टम सवाल में चुना गया सही जवाब।", whyEn: "Selected community answer." };
+      const saved = JSON.parse(localStorage.getItem(LS_KEYS.customQa) || "[]");
+      saved.push(newEntry);
+      try { localStorage.setItem(LS_KEYS.customQa, JSON.stringify(saved)); } catch (e) {}
+      ALL_QUESTIONS = [...BASE_QUESTIONS, ...saved];
+      applyLanguageUI();
+      document.getElementById("qa-input-q").value = "";
+      [0, 1, 2, 3].forEach(i => document.getElementById(`qa-opt-${i}`).value = "");
+      const msg = document.getElementById("qa-status-msg");
+      msg.textContent = "✅ Sawaal add ho gaya!";
+      msg.classList.remove("hidden");
+    }
+
+    function closeAdminModal() { document.getElementById("modal-admin").classList.add("hidden"); }
+    function verifyAdminPin() {
+      const entered = document.getElementById("admin-pin-input").value.trim();
+      let currentPin = "2026";
+      try { currentPin = localStorage.getItem(LS_KEYS.pin) || "2026"; } catch (e) {}
+      if (entered === currentPin) {
+        document.getElementById("admin-pin-error").classList.add("hidden");
+        document.getElementById("admin-login-view").classList.add("hidden");
+        document.getElementById("admin-controls-view").classList.remove("hidden");
+        document.getElementById("stat-plays").textContent = stats.totalPlays || 0;
+        document.getElementById("stat-qa").textContent = ALL_QUESTIONS.length;
+        document.getElementById("cfg-timer").value = gameConfig.timerSeconds;
+        document.getElementById("cfg-anger").value = gameConfig.angerStep;
+        document.getElementById("cfg-skip-anger").value = gameConfig.skipAngerStep;
+        document.getElementById("cfg-maintenance").checked = !!gameConfig.maintenance;
+      } else {
+        document.getElementById("admin-pin-error").classList.remove("hidden");
+      }
+    }
+    function saveAdminConfig() {
+      gameConfig.timerSeconds = Math.max(10, parseInt(document.getElementById("cfg-timer").value, 10) || 90);
+      gameConfig.angerStep = Math.max(5, parseInt(document.getElementById("cfg-anger").value, 10) || 10);
+      gameConfig.skipAngerStep = Math.max(5, parseInt(document.getElementById("cfg-skip-anger").value, 10) || 30);
+      gameConfig.maintenance = document.getElementById("cfg-maintenance").checked;
+      try { localStorage.setItem(LS_KEYS.config, JSON.stringify(gameConfig)); } catch (e) {}
+      const newPin = document.getElementById("cfg-new-pin").value.trim();
+      if (newPin) { try { localStorage.setItem(LS_KEYS.pin, newPin); } catch (e) {} }
+      applyLanguageUI();
+      closeAdminModal();
+    }
+    function exportQaJson() {
+      try {
+        const blob = new Blob([JSON.stringify(ALL_QUESTIONS, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "ghar_ghar_ki_jung_qa_v10.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (e) {}
+    }
+
+    (function initApp() {
+      try {
+        const savedLang = localStorage.getItem(LS_KEYS.lang);
+        if (savedLang === "en" || savedLang === "hi") currentLang = savedLang;
+        const savedCfg = JSON.parse(localStorage.getItem(LS_KEYS.config) || "null");
+        if (savedCfg) gameConfig = { ...gameConfig, ...savedCfg };
+        const savedStats = JSON.parse(localStorage.getItem(LS_KEYS.stats) || "null");
+        if (savedStats) stats = { ...stats, ...savedStats };
+        const savedQa = JSON.parse(localStorage.getItem(LS_KEYS.customQa) || "[]");
+        if (Array.isArray(savedQa)) ALL_QUESTIONS = [...BASE_QUESTIONS, ...savedQa];
+      } catch (e) {}
+      try { selectRoomRole("pati"); } catch (e) {}
+      try { applyLanguageUI(); } catch (e) {}
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("admin") === "1") document.getElementById("modal-admin").classList.remove("hidden");
+        const roomParam = params.get("room");
+        if (roomParam) {
+          const code = normalizeRoomCode(roomParam);
+          document.getElementById("room-code-input").value = code;
+          document.getElementById("btn-copy-invite").classList.remove("hidden");
+          const cached = readRoomSnapshot(code);
+          const hostRole = cached?.lobby?.hostRole || "pati";
+          const oppositeRole = hostRole === "pati" ? "patni" : "pati";
+          selectRoomRole(oppositeRole);
+          localSeat = oppositeRole === "patni" ? 1 : 0;
+          renderRoomLobbyUI();
+          joinOnlineRoom(true);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
